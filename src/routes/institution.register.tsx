@@ -20,7 +20,7 @@ function Register() {
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"name"|"institutionId"|"email"|"admin"|"password"|"confirm", string>;
     if (f.password.length < 8) return setError("Password must be at least 8 characters.");
     if (f.password !== f.confirm) return setError("Passwords don't match.");
     setError(null); setLoading(true);

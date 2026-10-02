@@ -14,7 +14,7 @@ export function FloatingWords({ tone = "light" }: { tone?: "light" | "dark" }) {
         <span
           key={w}
           className={`animate-float-word absolute font-display text-[10px] font-bold tracking-[0.35em] sm:text-sm ${tone === "dark" ? "text-ink-foreground/10" : "text-primary/[0.07]"}`}
-          style={{ left: `${POS[i][0]}%`, top: `${POS[i][1]}%`, ["--dur" as string]: `${18 + (i % 5) * 4}s`, animationDelay: `${-i * 2.3}s` }}
+          style={{ left: `${POS[i]![0]}%`, top: `${POS[i]![1]}%`, ["--dur" as string]: `${18 + (i % 5) * 4}s`, animationDelay: `${-i * 2.3}s` }}
         >
           {w}
         </span>
