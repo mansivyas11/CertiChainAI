@@ -10,33 +10,197 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InstitutionDashboardRouteImport } from './routes/institution.dashboard'
+import { Route as InstitutionLoginRouteImport } from './routes/institution.login'
+import { Route as InstitutionRegisterRouteImport } from './routes/institution.register'
+import { Route as InstitutionStudentsRouteImport } from './routes/institution.students'
+import { Route as StudentDashboardRouteImport } from './routes/student.dashboard'
+import { Route as StudentLoginRouteImport } from './routes/student.login'
+import { Route as VerifyIndexRouteImport } from './routes/verify.index'
+import { Route as VerifyCertificateIdRouteImport } from './routes/verify.$certificateId'
+import { Route as InstitutionCertificatesIndexRouteImport } from './routes/institution.certificates.index'
+import { Route as InstitutionCertificatesNewRouteImport } from './routes/institution.certificates.new'
+import { Route as StudentCertificatesIndexRouteImport } from './routes/student.certificates.index'
+import { Route as StudentCertificatesCertificateIdRouteImport } from './routes/student.certificates.$certificateId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InstitutionDashboardRoute = InstitutionDashboardRouteImport.update({
+  id: '/institution/dashboard',
+  path: '/institution/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionLoginRoute = InstitutionLoginRouteImport.update({
+  id: '/institution/login',
+  path: '/institution/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionRegisterRoute = InstitutionRegisterRouteImport.update({
+  id: '/institution/register',
+  path: '/institution/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionStudentsRoute = InstitutionStudentsRouteImport.update({
+  id: '/institution/students',
+  path: '/institution/students',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentDashboardRoute = StudentDashboardRouteImport.update({
+  id: '/student/dashboard',
+  path: '/student/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentLoginRoute = StudentLoginRouteImport.update({
+  id: '/student/login',
+  path: '/student/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyIndexRoute = VerifyIndexRouteImport.update({
+  id: '/verify/',
+  path: '/verify/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCertificateIdRoute = VerifyCertificateIdRouteImport.update({
+  id: '/verify/$certificateId',
+  path: '/verify/$certificateId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionCertificatesIndexRoute =
+  InstitutionCertificatesIndexRouteImport.update({
+    id: '/institution/certificates/',
+    path: '/institution/certificates/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const InstitutionCertificatesNewRoute =
+  InstitutionCertificatesNewRouteImport.update({
+    id: '/institution/certificates/new',
+    path: '/institution/certificates/new',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const StudentCertificatesIndexRoute =
+  StudentCertificatesIndexRouteImport.update({
+    id: '/student/certificates/',
+    path: '/student/certificates/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const StudentCertificatesCertificateIdRoute =
+  StudentCertificatesCertificateIdRouteImport.update({
+    id: '/student/certificates/$certificateId',
+    path: '/student/certificates/$certificateId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/institution/dashboard': typeof InstitutionDashboardRoute
+  '/institution/login': typeof InstitutionLoginRoute
+  '/institution/register': typeof InstitutionRegisterRoute
+  '/institution/students': typeof InstitutionStudentsRoute
+  '/student/dashboard': typeof StudentDashboardRoute
+  '/student/login': typeof StudentLoginRoute
+  '/verify/$certificateId': typeof VerifyCertificateIdRoute
+  '/verify/': typeof VerifyIndexRoute
+  '/institution/certificates/new': typeof InstitutionCertificatesNewRoute
+  '/student/certificates/$certificateId': typeof StudentCertificatesCertificateIdRoute
+  '/institution/certificates/': typeof InstitutionCertificatesIndexRoute
+  '/student/certificates/': typeof StudentCertificatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/institution/dashboard': typeof InstitutionDashboardRoute
+  '/institution/login': typeof InstitutionLoginRoute
+  '/institution/register': typeof InstitutionRegisterRoute
+  '/institution/students': typeof InstitutionStudentsRoute
+  '/student/dashboard': typeof StudentDashboardRoute
+  '/student/login': typeof StudentLoginRoute
+  '/verify/$certificateId': typeof VerifyCertificateIdRoute
+  '/verify': typeof VerifyIndexRoute
+  '/institution/certificates/new': typeof InstitutionCertificatesNewRoute
+  '/student/certificates/$certificateId': typeof StudentCertificatesCertificateIdRoute
+  '/institution/certificates': typeof InstitutionCertificatesIndexRoute
+  '/student/certificates': typeof StudentCertificatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/institution/dashboard': typeof InstitutionDashboardRoute
+  '/institution/login': typeof InstitutionLoginRoute
+  '/institution/register': typeof InstitutionRegisterRoute
+  '/institution/students': typeof InstitutionStudentsRoute
+  '/student/dashboard': typeof StudentDashboardRoute
+  '/student/login': typeof StudentLoginRoute
+  '/verify/$certificateId': typeof VerifyCertificateIdRoute
+  '/verify/': typeof VerifyIndexRoute
+  '/institution/certificates/new': typeof InstitutionCertificatesNewRoute
+  '/student/certificates/$certificateId': typeof StudentCertificatesCertificateIdRoute
+  '/institution/certificates/': typeof InstitutionCertificatesIndexRoute
+  '/student/certificates/': typeof StudentCertificatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/institution/dashboard'
+    | '/institution/login'
+    | '/institution/register'
+    | '/institution/students'
+    | '/student/dashboard'
+    | '/student/login'
+    | '/verify/$certificateId'
+    | '/verify/'
+    | '/institution/certificates/new'
+    | '/student/certificates/$certificateId'
+    | '/institution/certificates/'
+    | '/student/certificates/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/institution/dashboard'
+    | '/institution/login'
+    | '/institution/register'
+    | '/institution/students'
+    | '/student/dashboard'
+    | '/student/login'
+    | '/verify/$certificateId'
+    | '/verify'
+    | '/institution/certificates/new'
+    | '/student/certificates/$certificateId'
+    | '/institution/certificates'
+    | '/student/certificates'
+  id:
+    | '__root__'
+    | '/'
+    | '/institution/dashboard'
+    | '/institution/login'
+    | '/institution/register'
+    | '/institution/students'
+    | '/student/dashboard'
+    | '/student/login'
+    | '/verify/$certificateId'
+    | '/verify/'
+    | '/institution/certificates/new'
+    | '/student/certificates/$certificateId'
+    | '/institution/certificates/'
+    | '/student/certificates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InstitutionDashboardRoute: typeof InstitutionDashboardRoute
+  InstitutionLoginRoute: typeof InstitutionLoginRoute
+  InstitutionRegisterRoute: typeof InstitutionRegisterRoute
+  InstitutionStudentsRoute: typeof InstitutionStudentsRoute
+  StudentDashboardRoute: typeof StudentDashboardRoute
+  StudentLoginRoute: typeof StudentLoginRoute
+  VerifyCertificateIdRoute: typeof VerifyCertificateIdRoute
+  VerifyIndexRoute: typeof VerifyIndexRoute
+  InstitutionCertificatesNewRoute: typeof InstitutionCertificatesNewRoute
+  StudentCertificatesCertificateIdRoute: typeof StudentCertificatesCertificateIdRoute
+  InstitutionCertificatesIndexRoute: typeof InstitutionCertificatesIndexRoute
+  StudentCertificatesIndexRoute: typeof StudentCertificatesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +212,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/institution/dashboard': {
+      id: '/institution/dashboard'
+      path: '/institution/dashboard'
+      fullPath: '/institution/dashboard'
+      preLoaderRoute: typeof InstitutionDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institution/login': {
+      id: '/institution/login'
+      path: '/institution/login'
+      fullPath: '/institution/login'
+      preLoaderRoute: typeof InstitutionLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institution/register': {
+      id: '/institution/register'
+      path: '/institution/register'
+      fullPath: '/institution/register'
+      preLoaderRoute: typeof InstitutionRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institution/students': {
+      id: '/institution/students'
+      path: '/institution/students'
+      fullPath: '/institution/students'
+      preLoaderRoute: typeof InstitutionStudentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student/dashboard': {
+      id: '/student/dashboard'
+      path: '/student/dashboard'
+      fullPath: '/student/dashboard'
+      preLoaderRoute: typeof StudentDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student/login': {
+      id: '/student/login'
+      path: '/student/login'
+      fullPath: '/student/login'
+      preLoaderRoute: typeof StudentLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/': {
+      id: '/verify/'
+      path: '/verify'
+      fullPath: '/verify/'
+      preLoaderRoute: typeof VerifyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$certificateId': {
+      id: '/verify/$certificateId'
+      path: '/verify/$certificateId'
+      fullPath: '/verify/$certificateId'
+      preLoaderRoute: typeof VerifyCertificateIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institution/certificates/': {
+      id: '/institution/certificates/'
+      path: '/institution/certificates'
+      fullPath: '/institution/certificates/'
+      preLoaderRoute: typeof InstitutionCertificatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institution/certificates/new': {
+      id: '/institution/certificates/new'
+      path: '/institution/certificates/new'
+      fullPath: '/institution/certificates/new'
+      preLoaderRoute: typeof InstitutionCertificatesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student/certificates/': {
+      id: '/student/certificates/'
+      path: '/student/certificates'
+      fullPath: '/student/certificates/'
+      preLoaderRoute: typeof StudentCertificatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/student/certificates/$certificateId': {
+      id: '/student/certificates/$certificateId'
+      path: '/student/certificates/$certificateId'
+      fullPath: '/student/certificates/$certificateId'
+      preLoaderRoute: typeof StudentCertificatesCertificateIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InstitutionDashboardRoute: InstitutionDashboardRoute,
+  InstitutionLoginRoute: InstitutionLoginRoute,
+  InstitutionRegisterRoute: InstitutionRegisterRoute,
+  InstitutionStudentsRoute: InstitutionStudentsRoute,
+  StudentDashboardRoute: StudentDashboardRoute,
+  StudentLoginRoute: StudentLoginRoute,
+  VerifyCertificateIdRoute: VerifyCertificateIdRoute,
+  VerifyIndexRoute: VerifyIndexRoute,
+  InstitutionCertificatesNewRoute: InstitutionCertificatesNewRoute,
+  StudentCertificatesCertificateIdRoute: StudentCertificatesCertificateIdRoute,
+  InstitutionCertificatesIndexRoute: InstitutionCertificatesIndexRoute,
+  StudentCertificatesIndexRoute: StudentCertificatesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
