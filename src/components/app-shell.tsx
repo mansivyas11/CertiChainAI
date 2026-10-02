@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { LayoutDashboard, Users, FilePlus2, FileBadge, ScanSearch, UserCircle, LogOut, Menu, X, Lock, Award } from "lucide-react";
 import { useApp } from "@/lib/app-store";
@@ -22,11 +22,9 @@ const NAV = {
 
 export function Protected({ role, children }: { role: Role; children: ReactNode }) {
   const app = useApp();
-  const navigate = useNavigate();
   if (!app.hydrated) return <div className="grid min-h-screen place-items-center text-muted-foreground"><Spinner /></div>;
   if (!app.user) {
-    navigate({ to: role === "INSTITUTION" ? "/institution/login" : "/student/login", replace: true });
-    return null;
+    return <Navigate to={role === "INSTITUTION" ? "/institution/login" : "/student/login"} replace />;
   }
   if (app.user.role !== role) {
     const back = app.user.role === "STUDENT" ? { to: "/student/dashboard", label: "Return to Student Dashboard" } : { to: "/institution/dashboard", label: "Return to Institution Dashboard" };
