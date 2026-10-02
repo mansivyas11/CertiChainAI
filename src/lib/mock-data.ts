@@ -44,8 +44,8 @@ export const seedStudents: Student[] = [
   { id: "STU-2024-005", name: "Kabir Singh", email: "kabir.singh@student.edu", course: "B.Tech Electronics", year: 2021, status: "Active" },
 ];
 
-const c = (id: string, s: Student, type: string, issueDate: string, status: CertStatus, course = s.course): Certificate => ({
-  id, studentId: s.id, studentName: s.name, course, institution: INSTITUTION_NAME, type, issueDate, status, fingerprint: mockFingerprint(id),
+const c = (id: string, s: Student | undefined, type: string, issueDate: string, status: CertStatus, course?: string): Certificate => ({
+  id, studentId: s!.id, studentName: s!.name, course: course ?? s!.course, institution: INSTITUTION_NAME, type, issueDate, status, fingerprint: mockFingerprint(id),
 });
 
 export const seedCertificates: Certificate[] = [

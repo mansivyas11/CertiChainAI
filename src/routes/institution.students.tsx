@@ -21,8 +21,8 @@ function Students() {
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    if (students.some((s) => s.id.toLowerCase() === f.id.toLowerCase())) return toast.error("A student with that ID already exists.");
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"id"|"name"|"email"|"course"|"year", string>;
+    if (students.some((s) => s.id.toLowerCase() === f.id.toLowerCase())) { toast.error("A student with that ID already exists."); return; }
     addStudent({ id: f.id, name: f.name, email: f.email, course: f.course, year: Number(f.year) });
     toast.success(`${f.name} added — student account activated.`);
     setOpen(false);
