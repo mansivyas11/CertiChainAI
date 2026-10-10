@@ -30,7 +30,7 @@ function Detail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card p-6 lg:col-span-2">
           <dl className="grid gap-4 sm:grid-cols-2">
-            {[["Certificate ID", <span className="mono text-sm">{c.id}</span>], ["Student Name", c.studentName], ["Course", c.course], ["Institution", c.institution], ["Issue Date", c.issueDate], ["Certificate Status", <StatusBadge status={c.status} />], ["Verification Status", ok ? "Fingerprint matched" : "Not valid"], ["Mock Fingerprint", <span className="mono break-all text-xs">{c.fingerprint.slice(0, 32)}…</span>]].map(([k, v], i) => (
+            {[["Certificate ID", <span className="mono text-sm">{c.id}</span>], ["Student Name", c.studentName], ["Course", c.course], ["Institution", c.institution], ["Issue Date", c.issueDate], ["Certificate Status", <StatusBadge status={c.status} />], ["Verification Status", ok ? "Fingerprint matched" : "Not valid"], ["Demo fingerprint (SHA-256 coming soon)", <span className="mono break-all text-xs">{c.fingerprint.slice(0, 32)}…</span>]].map(([k, v], i) => (
               <div key={i}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 font-semibold">{v}</dd></div>
             ))}
           </dl>

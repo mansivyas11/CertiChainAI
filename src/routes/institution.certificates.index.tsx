@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -12,14 +13,18 @@ export const Route = createFileRoute("/institution/certificates/")({
 });
 
 function Certs() {
-  const { certificates, setStatus } = useApp();
+  const { certificates: all, setStatus } = useApp();
+  const [q, setQ] = useState("");
+  const certificates = all.filter((c) => `${c.id} ${c.studentName} ${c.course} ${c.institution}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHeader title="Certificates" subtitle={`${certificates.length} records`} action={<Link to="/institution/certificates/new" className="btn btn-primary"><Plus className="h-4 w-4" /> Issue Certificate</Link>} />
-      <div className="card hidden overflow-hidden md:block">
+      <PageHeader title="Certificates" subtitle={`${all.length} records`} action={<Link to="/institution/certificates/new" className="btn btn-primary"><Plus className="h-4 w-4" /> Issue Certificate</Link>} />
+      <input aria-label="Search certificates" className="field mb-4" placeholder="Search by certificate ID, student, course or institution" value={q} onChange={(e) => setQ(e.target.value)} />
+      {!certificates.length && <p className="card p-8 text-center text-muted-foreground">No certificates match your search.</p>}
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
-            <tr>{["Certificate ID", "Student", "Course", "Issue Date", "Status", "Actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+            <tr>{["Certificate ID", "Student", "Course", "Institution", "Issue Date", "Status", "Actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {certificates.map((c) => (
@@ -27,6 +32,7 @@ function Certs() {
                 <td className="mono px-4 py-3 text-xs">{c.id}</td>
                 <td className="px-4 py-3 font-semibold">{c.studentName}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.course}</td>
+                <td className="px-4 py-3 text-muted-foreground">{c.institution}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.issueDate}</td>
                 <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
                 <td className="px-4 py-3"><Actions id={c.id} status={c.status} setStatus={setStatus} /></td>

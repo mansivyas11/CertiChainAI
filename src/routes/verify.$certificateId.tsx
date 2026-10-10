@@ -3,6 +3,7 @@ import { ArrowLeft, SearchX, ShieldCheck, XCircle } from "lucide-react";
 import { FloatingWords, Spinner } from "@/components/brand";
 import { PublicHeader } from "@/components/public-header";
 import { VerifyTimeline } from "@/components/verify-timeline";
+import { ComingSoon } from "@/components/coming-soon";
 import { useApp } from "@/lib/app-store";
 import { seo } from "@/lib/seo";
 
@@ -49,6 +50,8 @@ function Result() {
             </div>
           </div>
         )}
+        <p className="mt-6 text-center text-xs font-semibold tracking-wider text-muted-foreground">DEMO VERIFICATION · result based on prototype records</p>
+        <div className="mt-4"><ComingSoon /></div>
       </main>
     </div>
   );

@@ -17,6 +17,8 @@ function Students() {
   const { students, certificates, addStudent } = useApp();
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<Student | null>(null);
+  const [q, setQ] = useState("");
+  const shown = students.filter((s) => `${s.name} ${s.id} ${s.email} ${s.course}`.toLowerCase().includes(q.toLowerCase()));
   const count = (id: string) => certificates.filter((c) => c.studentId === id).length;
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,8 +33,10 @@ function Students() {
   return (
     <>
       <PageHeader title="Students" subtitle="Students added here get an activated CertiChain AI account." action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add Student</button>} />
+      <input aria-label="Search students" className="field mb-4" placeholder="Search by name, ID, email or course" value={q} onChange={(e) => setQ(e.target.value)} />
+      {!shown.length && <p className="card p-8 text-center text-muted-foreground">No students match your search.</p>}
       <div className="grid gap-3">
-        {students.map((s) => (
+        {shown.map((s) => (
           <div key={s.id} className="card flex flex-col gap-4 p-4 md:flex-row md:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary font-display text-sm font-bold text-primary">{s.name.split(" ").map((n) => n[0]).join("")}</span>

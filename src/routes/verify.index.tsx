@@ -39,6 +39,7 @@ function Verify() {
       <main className="relative z-10 mx-auto max-w-2xl px-4 pb-20 pt-10 sm:pt-16">
         <h1 className="text-center text-4xl font-bold sm:text-5xl">Verify a Certificate</h1>
         <p className="mt-3 text-center text-muted-foreground">Confirm the authenticity of an educational credential in seconds.</p>
+        <p className="mt-2 text-center"><span className="eyebrow">Demo verification · prototype records</span></p>
         <div className="card mt-10 p-2 sm:p-3">
           <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
             {tabs.map(({ k, l, i: Icon }) => (
