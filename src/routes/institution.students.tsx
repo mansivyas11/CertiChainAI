@@ -30,7 +30,7 @@ function Students() {
 
   return (
     <>
-      <PageHeader title="Students" subtitle="Students added here get an activated CertiChain account." action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add Student</button>} />
+      <PageHeader title="Students" subtitle="Students added here get an activated CertiChain AI account." action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add Student</button>} />
       <div className="grid gap-3">
         {students.map((s) => (
           <div key={s.id} className="card flex flex-col gap-4 p-4 md:flex-row md:items-center">

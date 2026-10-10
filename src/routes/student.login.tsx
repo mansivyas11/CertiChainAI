@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/student/login")({
-  head: () => seo("Student Portal", "Access your verified educational credentials on CertiChain."),
+  head: () => seo("Student Portal", "Access your verified educational credentials on CertiChain AI."),
   component: StudentLogin,
 });
 

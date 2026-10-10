@@ -85,7 +85,7 @@ function Landing() {
       </section>
 
       <footer className="relative z-10 border-t py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} CertiChain · Stage 1 prototype · Demo data only
+        © {new Date().getFullYear()} CertiChain AI · Stage 1 prototype · Demo data only
       </footer>
     </div>
   );
