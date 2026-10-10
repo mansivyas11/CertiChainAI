@@ -14,16 +14,234 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      certificates: {
+        Row: {
+          certificate_code: string
+          certificate_type: string
+          course: string
+          created_at: string
+          expiry_date: string | null
+          id: string
+          institution_id: string
+          issue_date: string
+          revoked_at: string | null
+          status: Database["public"]["Enums"]["cert_status"]
+          student_id: string
+        }
+        Insert: {
+          certificate_code?: string
+          certificate_type: string
+          course: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          institution_id: string
+          issue_date: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["cert_status"]
+          student_id: string
+        }
+        Update: {
+          certificate_code?: string
+          certificate_type?: string
+          course?: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          institution_id?: string
+          issue_date?: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["cert_status"]
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certificates_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institutions: {
+        Row: {
+          created_at: string
+          id: string
+          institution_code: string
+          name: string
+          official_email: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          institution_code: string
+          name: string
+          official_email: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          institution_code?: string
+          name?: string
+          official_email?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          institution_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string
+          id: string
+          institution_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          institution_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          course: string
+          created_at: string
+          email: string
+          enrollment_year: number
+          full_name: string
+          id: string
+          institution_id: string
+          profile_id: string | null
+          student_code: string
+        }
+        Insert: {
+          course: string
+          created_at?: string
+          email: string
+          enrollment_year: number
+          full_name: string
+          id?: string
+          institution_id: string
+          profile_id?: string | null
+          student_code: string
+        }
+        Update: {
+          course?: string
+          created_at?: string
+          email?: string
+          enrollment_year?: number
+          full_name?: string
+          id?: string
+          institution_id?: string
+          profile_id?: string | null
+          student_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      verification_logs: {
+        Row: {
+          certificate_id: string | null
+          created_at: string
+          id: string
+          verification_result: string
+        }
+        Insert: {
+          certificate_id?: string | null
+          created_at?: string
+          id?: string
+          verification_result: string
+        }
+        Update: {
+          certificate_id?: string | null
+          created_at?: string
+          id?: string
+          verification_result?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_logs_certificate_id_fkey"
+            columns: ["certificate_id"]
+            isOneToOne: false
+            referencedRelation: "certificates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      gen_certificate_code: { Args: never; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_institution_admin_of: { Args: { _inst: string }; Returns: boolean }
+      is_my_student: { Args: { _student: string }; Returns: boolean }
+      my_institution_id: { Args: never; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "institution_admin" | "student"
+      cert_status: "active" | "revoked"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +368,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["institution_admin", "student"],
+      cert_status: ["active", "revoked"],
+    },
   },
 } as const
