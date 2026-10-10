@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CertiChain — Blockchain-backed credential verification" },
+      { title: "CertiChain AI — Trust Every Credential. Verify Every Achievement." },
       { name: "description", content: "Secure, tamper-resistant, instantly verifiable educational certificates." },
     ],
     links: [

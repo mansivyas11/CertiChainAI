@@ -2,10 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { ShieldCheck, CheckCircle2, XCircle, Clock } from "lucide-react";
 import type { CertStatus } from "@/lib/mock-data";
 
-const WORDS = ["VERIFY", "TRUST", "CREDENTIALS", "BLOCKCHAIN", "SECURE", "CERTIFICATE", "ALGORAND", "AUTHENTIC", "SKILLS", "VERIFIED", "DIGITAL IDENTITY"];
+const WORDS = ["VERIFY", "TRUST", "CERTICHAIN AI", "BLOCKCHAIN", "ALGORAND", "DIGITAL CREDENTIALS", "AUTHENTIC", "SECURE", "VERIFIED", "ARTIFICIAL INTELLIGENCE", "STUDENT SKILLS", "CERTIFICATE", "DIGITAL IDENTITY", "PROOF OF ACHIEVEMENT"];
 const POS = [
-  [6, 8], [62, 6], [30, 22], [78, 28], [10, 42], [52, 48], [84, 58], [20, 68], [64, 76], [4, 88], [40, 92],
+  [6, 8], [62, 6], [30, 18], [78, 26], [8, 36], [50, 44], [80, 52], [18, 60], [60, 68], [4, 78], [40, 86], [74, 90], [26, 96], [86, 14],
 ];
+const SIZES = ["text-[10px] sm:text-xs", "text-xs sm:text-sm", "text-[11px] sm:text-base"];
 
 export function FloatingWords({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
@@ -13,7 +14,7 @@ export function FloatingWords({ tone = "light" }: { tone?: "light" | "dark" }) {
       {WORDS.map((w, i) => (
         <span
           key={w}
-          className={`animate-float-word absolute font-display text-[10px] font-bold tracking-[0.35em] sm:text-sm ${tone === "dark" ? "text-ink-foreground/10" : "text-primary/[0.07]"}`}
+          className={`animate-float-word absolute font-display font-bold tracking-[0.35em] whitespace-nowrap ${SIZES[i % 3]} ${tone === "dark" ? "text-ink-foreground/10" : "text-primary/[0.07]"}`}
           style={{ left: `${POS[i]![0]}%`, top: `${POS[i]![1]}%`, ["--dur" as string]: `${18 + (i % 5) * 4}s`, animationDelay: `${-i * 2.3}s` }}
         >
           {w}
@@ -29,7 +30,7 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
       <span className={`grid h-8 w-8 place-items-center rounded-lg ${tone === "dark" ? "bg-success text-success-foreground" : "bg-primary text-primary-foreground"}`}>
         <ShieldCheck className="h-4.5 w-4.5" />
       </span>
-      <span className={`font-display text-sm font-bold tracking-[0.2em] ${tone === "dark" ? "text-ink-foreground" : "text-foreground"}`}>CERTICHAIN</span>
+      <span className={`font-display text-base font-bold tracking-tight ${tone === "dark" ? "text-ink-foreground" : "text-foreground"}`}>CertiChain <span className="text-success">AI</span></span>
     </Link>
   );
 }
