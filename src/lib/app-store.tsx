@@ -105,7 +105,7 @@ export function verifyUrl(id: string) {
 }
 
 export function downloadCertificate(c: Certificate) {
-  const text = `CERTICHAIN — DEMO CERTIFICATE\n\nCertificate ID: ${c.id}\nStudent: ${c.studentName} (${c.studentId})\nCourse: ${c.course}\nType: ${c.type}\nInstitution: ${c.institution}\nIssue date: ${c.issueDate}\nStatus: ${c.status}\nMock fingerprint: ${c.fingerprint}\n\nVerify at: ${verifyUrl(c.id)}\n\nThis is a prototype document. Blockchain anchoring arrives in a later stage.`;
+  const text = `CertiChain AI — DEMO CERTIFICATE\n\nCertificate ID: ${c.id}\nStudent: ${c.studentName} (${c.studentId})\nCourse: ${c.course}\nType: ${c.type}\nInstitution: ${c.institution}\nIssue date: ${c.issueDate}\nStatus: ${c.status}\nDemo fingerprint (not SHA-256): ${c.fingerprint}\n\nVerify at: ${verifyUrl(c.id)}\n\nThis is a prototype document. Blockchain anchoring arrives in a later stage.`;
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
   const a = document.createElement("a");
   a.href = url; a.download = `${c.id}.txt`; a.click();

@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/institution/register")({
-  head: () => seo("Register Institution", "Create a CertiChain institution account to start issuing verifiable certificates."),
+  head: () => seo("Register Institution", "Create a CertiChain AI institution account to start issuing verifiable certificates."),
   component: Register,
 });
 

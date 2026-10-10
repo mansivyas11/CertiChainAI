@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, Fingerprint, GraduationCap, Link2, QrCode, ScanSearch, Share2, ShieldCheck, FileBadge, Zap, BadgeCheck } from "lucide-react";
+import { ArrowRight, Building2, Fingerprint, GraduationCap, Link2, QrCode, ScanSearch, Sparkles, ShieldCheck, FileBadge, Zap, BadgeCheck } from "lucide-react";
 import { FloatingWords } from "@/components/brand";
 import { PublicHeader } from "@/components/public-header";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("Trust Every Credential", "Secure, tamper-resistant, and instantly verifiable educational certificates."),
+  head: () => seo("Trust Every Credential", "AI-assisted certificate verification with blockchain-backed proof for a more trustworthy educational ecosystem."),
   component: Landing,
 });
 
@@ -17,14 +17,14 @@ const steps = [
   { icon: ScanSearch, t: "Anyone can verify it" },
 ];
 const flow = [
-  { icon: FileBadge, t: "Certificate" }, { icon: Fingerprint, t: "Digital Fingerprint" }, { icon: Link2, t: "Blockchain" },
-  { icon: QrCode, t: "QR Code" }, { icon: BadgeCheck, t: "Verified" },
+  { icon: FileBadge, t: "Institution Issues Certificate" }, { icon: Fingerprint, t: "Digital Fingerprint" }, { icon: Link2, t: "Blockchain Proof" },
+  { icon: QrCode, t: "QR Verification" }, { icon: BadgeCheck, t: "Trusted Credential" },
 ];
 const features = [
-  { icon: ShieldCheck, t: "Tamper Resistant", d: "Any change to a certificate breaks its fingerprint instantly." },
-  { icon: Zap, t: "Fast Verification", d: "Employers confirm authenticity in seconds — no emails, no waiting." },
-  { icon: Link2, t: "Blockchain Backed", d: "Proofs are anchored on Algorand for permanent public record." },
-  { icon: Share2, t: "Easy to Share", d: "One link or QR code is all a student needs to prove their credential." },
+  { icon: ShieldCheck, t: "Secure Credentials", d: "Protect certificate authenticity with cryptographic proofs.", live: true },
+  { icon: Zap, t: "Fast Verification", d: "Make certificate checks simple and accessible.", live: true },
+  { icon: Sparkles, t: "AI-Assisted Processing", d: "Prepare for automated certificate information extraction.", live: false },
+  { icon: Link2, t: "Blockchain Transparency", d: "Prepare for tamper-resistant proof using Algorand.", live: false },
 ];
 
 function Landing() {
@@ -33,11 +33,13 @@ function Landing() {
       <FloatingWords />
       <PublicHeader />
       <section className="relative z-10 mx-auto max-w-4xl px-4 pb-20 pt-14 text-center sm:pt-24">
-        <span className="eyebrow animate-fade-in"><ShieldCheck className="h-3.5 w-3.5" /> Blockchain-backed credential verification</span>
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 mx-auto h-96 max-w-3xl rounded-full bg-[radial-gradient(closest-side,var(--secondary),transparent)]" />
+        <span className="eyebrow animate-fade-in"><ShieldCheck className="h-3.5 w-3.5" /> Built for trusted digital credentials</span>
         <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] sm:text-7xl">Trust Every<br /><span className="text-success">Credential.</span></h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">Secure, tamper-resistant, and instantly verifiable educational certificates.</p>
+        <p className="mt-5 font-display text-lg font-semibold text-primary">Verify Every Achievement.</p>
+        <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">AI-assisted certificate verification with blockchain-backed proof for a more trustworthy educational ecosystem.</p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to="/verify" className="btn btn-primary">Verify Certificate <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/verify" className="btn btn-primary">Verify a Certificate <ArrowRight className="h-4 w-4" /></Link>
           <Link to="/institution/login" className="btn btn-outline"><Building2 className="h-4 w-4" /> Institution Portal</Link>
           <Link to="/student/login" className="btn btn-outline"><GraduationCap className="h-4 w-4" /> Student Portal</Link>
         </div>
@@ -74,9 +76,9 @@ function Landing() {
 
       <section className="relative z-10 mx-auto max-w-6xl px-4 py-20 sm:px-8">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ icon: Icon, t, d }) => (
+          {features.map(({ icon: Icon, t, d, live }) => (
             <div key={t} className="card p-6 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
-              <Icon className="h-6 w-6 text-success" />
+              <div className="flex items-center justify-between"><Icon className="h-6 w-6 text-success" /><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider ${live ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}>{live ? "AVAILABLE" : "COMING SOON"}</span></div>
               <h3 className="mt-4 text-lg font-bold">{t}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{d}</p>
             </div>
@@ -85,7 +87,7 @@ function Landing() {
       </section>
 
       <footer className="relative z-10 border-t py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} CertiChain · Stage 1 prototype · Demo data only
+        © {new Date().getFullYear()} CertiChain AI · Stage 1 prototype · Demo data only · AI and blockchain features coming soon
       </footer>
     </div>
   );

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, FileBadge, FilePlus2, ScanSearch, UserPlus, Users, XCircle, ArrowUpRight } from "lucide-react";
 import { PageHeader, Protected } from "@/components/app-shell";
+import { ComingSoon } from "@/components/coming-soon";
 import { useApp } from "@/lib/app-store";
 import { seo } from "@/lib/seo";
 
@@ -67,6 +68,7 @@ function Dashboard() {
           </ul>
         </section>
       </div>
+      <div className="mt-8"><ComingSoon /></div>
     </>
   );
 }
