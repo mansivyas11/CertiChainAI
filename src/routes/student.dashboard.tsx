@@ -25,8 +25,8 @@ function StudentDash() {
             ))}
           </dl>
         </div>
-        <div className="card p-5"><BadgeCheck className="h-5 w-5 text-success" /><p className="mt-4 font-display text-3xl font-bold">{mine.filter((c) => c.status === "VERIFIED").length}</p><p className="text-sm text-muted-foreground">Verified Credentials</p></div>
-        <div className="card p-5"><FileBadge className="h-5 w-5 text-primary" /><p className="mt-4 font-display text-3xl font-bold">{mine.filter((c) => c.status !== "REVOKED").length}</p><p className="text-sm text-muted-foreground">Active Certificates</p></div>
+        <div className="card p-5"><BadgeCheck className="h-5 w-5 text-success" /><p className="mt-4 font-display text-3xl font-bold">{mine.length}</p><p className="text-sm text-muted-foreground">Total Credentials</p></div>
+        <div className="card p-5"><FileBadge className="h-5 w-5 text-primary" /><p className="mt-4 font-display text-3xl font-bold">{mine.filter((c) => c.status === "ACTIVE").length}</p><p className="text-sm text-muted-foreground">Active Certificates</p></div>
       </div>
       <h2 className="mb-4 mt-10 text-lg font-bold">My certificates</h2>
       {mine.length ? (

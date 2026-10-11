@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { AuthLayout, Field, FormError } from "@/components/auth-layout";
@@ -12,11 +12,10 @@ export const Route = createFileRoute("/institution/register")({
 });
 
 function Register() {
-  const { registerInstitution, login } = useApp();
-  const navigate = useNavigate();
+  const { registerInstitution } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ email: string; password: string } | null>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,8 +23,9 @@ function Register() {
     if (f.password.length < 8) return setError("Password must be at least 8 characters.");
     if (f.password !== f.confirm) return setError("Passwords don't match.");
     setError(null); setLoading(true);
-    await registerInstitution({ name: f.name, institutionId: f.institutionId, email: f.email, admin: f.admin, password: f.password });
-    setLoading(false); setDone({ email: f.email, password: f.password });
+    const err = await registerInstitution({ name: f.name, institutionId: f.institutionId, email: f.email, admin: f.admin, password: f.password });
+    setLoading(false);
+    if (err) setError(err); else setDone(f.email);
   };
 
   return (
@@ -34,9 +34,8 @@ function Register() {
         <div className="card animate-scale-in p-8 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
           <p className="mt-4 text-lg font-semibold">Your institution account has been created successfully.</p>
-          <button className="btn btn-primary mt-6 w-full" onClick={async () => { await login("INSTITUTION", done.email, done.password); navigate({ to: "/institution/dashboard" }); }}>
-            Continue to Dashboard
-          </button>
+          <p className="mt-2 text-sm text-muted-foreground">We sent a confirmation link to <b>{done}</b>. Confirm your email, then sign in.</p>
+          <Link to="/institution/login" className="btn btn-primary mt-6 w-full">Go to Sign In</Link>
         </div>
       ) : (
         <>

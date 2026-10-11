@@ -21,20 +21,24 @@ function Students() {
   const shown = students.filter((s) => `${s.name} ${s.id} ${s.email} ${s.course}`.toLowerCase().includes(q.toLowerCase()));
   const count = (id: string) => certificates.filter((c) => c.studentId === id).length;
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [saving, setSaving] = useState(false);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"id"|"name"|"email"|"course"|"year", string>;
     if (students.some((s) => s.id.toLowerCase() === f.id.toLowerCase())) { toast.error("A student with that ID already exists."); return; }
-    addStudent({ id: f.id, name: f.name, email: f.email, course: f.course, year: Number(f.year) });
-    toast.success(`${f.name} added — student account activated.`);
+    setSaving(true);
+    const r = await addStudent({ code: f.id.trim(), name: f.name, email: f.email, course: f.course, year: Number(f.year) });
+    setSaving(false);
+    if (r.error) { toast.error(r.error); return; }
+    if (r.warning) toast.warning(r.warning); else toast.success(`${f.name} added — an invitation email has been sent.`);
     setOpen(false);
   };
 
   return (
     <>
-      <PageHeader title="Students" subtitle="Students added here get an activated CertiChain AI account." action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add Student</button>} />
+      <PageHeader title="Students" subtitle="Students you add receive an email invitation to activate their CertiChain AI account." action={<button className="btn btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add Student</button>} />
       <input aria-label="Search students" className="field mb-4" placeholder="Search by name, ID, email or course" value={q} onChange={(e) => setQ(e.target.value)} />
-      {!shown.length && <p className="card p-8 text-center text-muted-foreground">No students match your search.</p>}
+      {!shown.length && <p className="card p-8 text-center text-muted-foreground">{students.length ? "No students match your search." : "No students yet. Click Add Student to invite your first student."}</p>}
       <div className="grid gap-3">
         {shown.map((s) => (
           <div key={s.id} className="card flex flex-col gap-4 p-4 md:flex-row md:items-center">
@@ -67,7 +71,7 @@ function Students() {
               <>
                 <h2 className="text-xl font-bold">{viewing.name}</h2>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  {[["Student ID", viewing.id], ["Email", viewing.email], ["Course", viewing.course], ["Enrollment Year", viewing.year], ["Certificates", count(viewing.id)], ["Status", viewing.status]].map(([k, v]) => (
+                  {[["Student ID", viewing.id], ["Email", viewing.email], ["Course", viewing.course], ["Enrollment Year", viewing.year], ["Certificates", count(viewing.id)], ["Account", viewing.status === "Active" ? "Activated" : "Invitation sent"]].map(([k, v]) => (
                     <div key={k as string}><dt className="text-muted-foreground">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>
                   ))}
                 </dl>
@@ -81,7 +85,7 @@ function Students() {
                   <Field label="Email" id="email" type="email" required />
                   <Field label="Course" id="course" required />
                   <Field label="Enrollment Year" id="year" type="number" min={2000} max={2100} defaultValue={new Date().getFullYear()} required />
-                  <button className="btn btn-primary sm:col-span-2">Add Student</button>
+                  <button className="btn btn-primary sm:col-span-2" disabled={saving}>{saving ? "Adding student..." : "Add Student & Send Invite"}</button>
                 </form>
               </>
             )}

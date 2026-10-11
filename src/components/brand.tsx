@@ -37,8 +37,8 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 export function StatusBadge({ status }: { status: CertStatus }) {
   const map = {
-    VERIFIED: ["bg-success-soft text-success", CheckCircle2, "✓ VERIFIED"],
-    ACTIVE: ["bg-secondary text-primary", Clock, "ACTIVE"],
+    ACTIVE: ["bg-success-soft text-success", CheckCircle2, "ACTIVE"],
+    EXPIRED: ["bg-warning-soft text-warning", Clock, "EXPIRED"],
     REVOKED: ["bg-destructive-soft text-destructive", XCircle, "REVOKED"],
   } as const;
   const [cls, Icon, label] = map[status];
@@ -54,5 +54,5 @@ export function Spinner() {
 }
 
 export function PrototypeNote() {
-  return <p className="text-center text-xs text-muted-foreground">Prototype sign-in using demo data — not production-secure.</p>;
+  return <p className="text-center text-xs text-muted-foreground">Accounts are protected by secure sign-in. Passwords are never stored in our records.</p>;
 }

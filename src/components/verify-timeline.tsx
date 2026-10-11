@@ -1,11 +1,11 @@
 import { CheckCircle2, Circle } from "lucide-react";
 
-export function VerifyTimeline({ revoked }: { revoked?: boolean }) {
+export function VerifyTimeline({ revoked, label }: { revoked?: boolean; label?: string }) {
   const items = [
     { t: "Certificate Created", done: true },
-    { t: "Digital Fingerprint Generated", done: true },
+    { t: "Record Found in Issuer Database", done: true },
     { t: "Blockchain Proof — Coming Soon", done: false },
-    { t: revoked ? "Verification Failed — Revoked" : "Verification Completed", done: !revoked },
+    { t: revoked ? `Verification Failed — ${label ?? "Revoked"}` : "Verification Completed", done: !revoked },
   ];
   return (
     <ol className="relative space-y-5 border-l-2 border-dashed pl-6">

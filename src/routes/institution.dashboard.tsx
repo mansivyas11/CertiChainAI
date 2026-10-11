@@ -18,7 +18,7 @@ function Dashboard() {
   const stats = [
     { label: "Total Students", value: students.length, icon: Users },
     { label: "Certificates Issued", value: certificates.length, icon: FileBadge },
-    { label: "Certificates Verified", value: certificates.filter((c) => c.status === "VERIFIED").length, icon: BadgeCheck },
+    { label: "Active Certificates", value: certificates.filter((c) => c.status === "ACTIVE").length, icon: BadgeCheck },
     { label: "Revoked Certificates", value: certificates.filter((c) => c.status === "REVOKED").length, icon: XCircle },
   ];
   const actions = [
