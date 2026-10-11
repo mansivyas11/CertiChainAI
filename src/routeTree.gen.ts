@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as InstitutionDashboardRouteImport } from './routes/institution.dashboard'
 import { Route as InstitutionLoginRouteImport } from './routes/institution.login'
 import { Route as InstitutionRegisterRouteImport } from './routes/institution.register'
@@ -26,6 +27,11 @@ import { Route as StudentCertificatesCertificateIdRouteImport } from './routes/s
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstitutionDashboardRoute = InstitutionDashboardRouteImport.update({
@@ -95,6 +101,7 @@ const StudentCertificatesCertificateIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/institution/dashboard': typeof InstitutionDashboardRoute
   '/institution/login': typeof InstitutionLoginRoute
   '/institution/register': typeof InstitutionRegisterRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/institution/dashboard': typeof InstitutionDashboardRoute
   '/institution/login': typeof InstitutionLoginRoute
   '/institution/register': typeof InstitutionRegisterRoute
@@ -126,6 +134,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/institution/dashboard': typeof InstitutionDashboardRoute
   '/institution/login': typeof InstitutionLoginRoute
   '/institution/register': typeof InstitutionRegisterRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/reset-password'
     | '/institution/dashboard'
     | '/institution/login'
     | '/institution/register'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/reset-password'
     | '/institution/dashboard'
     | '/institution/login'
     | '/institution/register'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/reset-password'
     | '/institution/dashboard'
     | '/institution/login'
     | '/institution/register'
@@ -189,6 +201,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   InstitutionDashboardRoute: typeof InstitutionDashboardRoute
   InstitutionLoginRoute: typeof InstitutionLoginRoute
   InstitutionRegisterRoute: typeof InstitutionRegisterRoute
@@ -210,6 +223,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/institution/dashboard': {
@@ -301,6 +321,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   InstitutionDashboardRoute: InstitutionDashboardRoute,
   InstitutionLoginRoute: InstitutionLoginRoute,
   InstitutionRegisterRoute: InstitutionRegisterRoute,
