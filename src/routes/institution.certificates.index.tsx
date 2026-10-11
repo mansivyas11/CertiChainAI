@@ -13,14 +13,14 @@ export const Route = createFileRoute("/institution/certificates/")({
 });
 
 function Certs() {
-  const { certificates: all, setStatus } = useApp();
+  const { certificates: all, revoke } = useApp();
   const [q, setQ] = useState("");
   const certificates = all.filter((c) => `${c.id} ${c.studentName} ${c.course} ${c.institution}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
       <PageHeader title="Certificates" subtitle={`${all.length} records`} action={<Link to="/institution/certificates/new" className="btn btn-primary"><Plus className="h-4 w-4" /> Issue Certificate</Link>} />
       <input aria-label="Search certificates" className="field mb-4" placeholder="Search by certificate ID, student, course or institution" value={q} onChange={(e) => setQ(e.target.value)} />
-      {!certificates.length && <p className="card p-8 text-center text-muted-foreground">No certificates match your search.</p>}
+      {!certificates.length && <p className="card p-8 text-center text-muted-foreground">{all.length ? "No certificates match your search." : "No certificates issued yet."}</p>}
       <div className="card hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -35,7 +35,7 @@ function Certs() {
                 <td className="px-4 py-3 text-muted-foreground">{c.institution}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.issueDate}</td>
                 <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
-                <td className="px-4 py-3"><Actions id={c.id} status={c.status} setStatus={setStatus} /></td>
+                <td className="px-4 py-3"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} /></td>
               </tr>
             ))}
           </tbody>
@@ -47,7 +47,7 @@ function Certs() {
             <div className="flex items-center justify-between gap-2"><span className="mono text-xs">{c.id}</span><StatusBadge status={c.status} /></div>
             <p className="mt-3 font-semibold">{c.studentName}</p>
             <p className="text-sm text-muted-foreground">{c.course} · {c.issueDate}</p>
-            <div className="mt-4"><Actions id={c.id} status={c.status} setStatus={setStatus} /></div>
+            <div className="mt-4"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} /></div>
           </div>
         ))}
       </div>
@@ -55,12 +55,15 @@ function Certs() {
   );
 }
 
-function Actions({ id, status, setStatus }: { id: string; status: string; setStatus: (id: string, s: "VERIFIED" | "REVOKED") => void }) {
+function Actions({ id, dbId, status, revoke }: { id: string; dbId: string; status: string; revoke: (dbId: string) => Promise<string | null> }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <Link to="/verify/$certificateId" params={{ certificateId: id }} className="btn btn-outline btn-sm">View</Link>
-      <button className="btn btn-outline btn-sm" disabled={status !== "ACTIVE"} onClick={() => { setStatus(id, "VERIFIED"); toast.success("Certificate marked as verified."); }}>Verify</button>
-      <button className="btn btn-danger btn-sm" disabled={status === "REVOKED"} onClick={() => { if (confirm(`Revoke ${id}? This cannot be undone.`)) { setStatus(id, "REVOKED"); toast("Certificate revoked."); } }}>Revoke</button>
+      <Link to="/verify/$certificateId" params={{ certificateId: id }} className="btn btn-outline btn-sm">Verify</Link>
+      <button className="btn btn-danger btn-sm" disabled={status === "REVOKED"} onClick={async () => {
+        if (!confirm(`Revoke ${id}? This cannot be undone.`)) return;
+        const err = await revoke(dbId);
+        if (err) toast.error(err); else toast("Certificate revoked.");
+      }}>Revoke</button>
     </div>
   );
 }
