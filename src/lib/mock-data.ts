@@ -2,7 +2,7 @@
 export type Role = "INSTITUTION" | "STUDENT";
 export type CertStatus = "ACTIVE" | "REVOKED" | "EXPIRED";
 
-export interface User { id: string; name: string; email: string; role: Role; institution: string; studentId?: string; course?: string }
+export interface User { id: string; name: string; email: string; role: Role; institution: string; studentId?: string | undefined; course?: string | undefined }
 export interface Student { dbId: string; id: string; name: string; email: string; course: string; year: number; status: "Active" | "Invited" }
 export interface Certificate {
   dbId: string; id: string; studentDbId: string; studentId: string; studentName: string; course: string; institution: string;
