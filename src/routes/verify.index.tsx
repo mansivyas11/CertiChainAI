@@ -4,7 +4,8 @@ import { Hash, QrCode, Upload } from "lucide-react";
 import { FloatingWords, Spinner } from "@/components/brand";
 import { FormError } from "@/components/auth-layout";
 import { PublicHeader } from "@/components/public-header";
-import { useApp } from "@/lib/app-store";
+import { useServerFn } from "@tanstack/react-start";
+import { verifyCertificate } from "@/lib/certichain.functions";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/verify/")({
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/verify/")({
 type Tab = "id" | "upload" | "qr";
 
 function Verify() {
-  const { findCertificate, certificates } = useApp();
+  const verify = useServerFn(verifyCertificate);
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("id");
   const [loading, setLoading] = useState(false);
@@ -23,11 +24,12 @@ function Verify() {
 
   const run = async (id: string | undefined, notFound: string) => {
     setLoading(true); setError(null);
-    await new Promise((r) => setTimeout(r, 900));
-    setLoading(false);
-    const c = id ? findCertificate(id) : undefined;
-    if (!c) return setError(notFound);
-    navigate({ to: "/verify/$certificateId", params: { certificateId: c.id } });
+    try {
+      const r = id ? await verify({ data: { code: id } }) : { found: false };
+      setLoading(false);
+      if (!r.found || !("code" in r) || !r.code) return setError(notFound);
+      navigate({ to: "/verify/$certificateId", params: { certificateId: r.code } });
+    } catch { setLoading(false); setError("The certificate could not be verified."); }
   };
 
   const tabs = [{ k: "id", l: "Certificate ID", i: Hash }, { k: "upload", l: "Upload Certificate", i: Upload }, { k: "qr", l: "QR Code", i: QrCode }] as const;
@@ -39,7 +41,7 @@ function Verify() {
       <main className="relative z-10 mx-auto max-w-2xl px-4 pb-20 pt-10 sm:pt-16">
         <h1 className="text-center text-4xl font-bold sm:text-5xl">Verify a Certificate</h1>
         <p className="mt-3 text-center text-muted-foreground">Confirm the authenticity of an educational credential in seconds.</p>
-        <p className="mt-2 text-center"><span className="eyebrow">Demo verification · prototype records</span></p>
+        <p className="mt-2 text-center"><span className="eyebrow">Checked against issuer records</span></p>
         <div className="card mt-10 p-2 sm:p-3">
           <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
             {tabs.map(({ k, l, i: Icon }) => (
@@ -54,7 +56,6 @@ function Verify() {
               <form onSubmit={(e) => { e.preventDefault(); run(String(new FormData(e.currentTarget).get("cid")), "We couldn't find a certificate with that ID."); }} className="space-y-4">
                 <label htmlFor="cid" className="field-label">Certificate ID</label>
                 <input id="cid" name="cid" className="field mono" placeholder="Enter Certificate ID" required />
-                <p className="text-xs text-muted-foreground">Try a demo ID: <button type="button" className="mono font-semibold text-primary hover:underline" onClick={() => run("CC-2025-A7K2QX", "")}>CC-2025-A7K2QX</button></p>
                 <FormError msg={error} />
                 <button className="btn btn-primary w-full" disabled={loading}>{loading ? <><Spinner /> Verifying certificate...</> : "Verify Certificate"}</button>
               </form>
@@ -64,10 +65,10 @@ function Verify() {
                 <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center transition hover:border-success hover:bg-success-soft/40">
                   <Upload className="h-8 w-8 text-muted-foreground" />
                   <span className="font-semibold">Upload Certificate</span>
-                  <span className="text-xs text-muted-foreground">PDF, PNG or TXT · demo reads the certificate ID from the file name</span>
+                  <span className="text-xs text-muted-foreground">PDF, PNG or TXT · we read the certificate ID from the file name (AI extraction coming soon)</span>
                   <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.txt" onChange={(e) => {
                     const name = e.target.files?.[0]?.name ?? "";
-                    const id = certificates.find((c) => name.toUpperCase().includes(c.id))?.id;
+                    const id = name.toUpperCase().match(/CC-\d{4}-[A-Z0-9]{6,8}/)?.[0];
                     run(id, "The certificate could not be verified.");
                   }} />
                 </label>
@@ -86,9 +87,7 @@ function Verify() {
                 </div>
                 <p className="text-sm text-muted-foreground">Camera scanning arrives in a later stage.</p>
                 <FormError msg={error} />
-                <button className="btn btn-primary w-full" disabled={loading} onClick={() => run("CC-2025-B8R4TN", "The certificate could not be verified.")}>
-                  {loading ? <><Spinner /> Verifying certificate...</> : "Simulate QR Scan"}
-                </button>
+                <p className="text-sm text-muted-foreground">Scanning a CertiChain AI QR code opens its verification page directly.</p>
               </div>
             )}
           </div>

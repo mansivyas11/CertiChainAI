@@ -3,7 +3,8 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { z } from "zod";
 import { PageHeader, Protected } from "@/components/app-shell";
-import { Field } from "@/components/auth-layout";
+import { Field, FormError } from "@/components/auth-layout";
+import { toast } from "sonner";
 import { Spinner, StatusBadge } from "@/components/brand";
 import { useApp } from "@/lib/app-store";
 import type { Certificate } from "@/lib/mock-data";
@@ -20,20 +21,23 @@ const TYPES = ["Degree Certificate", "Diploma", "Course Completion", "Certificat
 function Issue() {
   const { students, issueCertificate, user } = useApp();
   const { student } = Route.useSearch();
-  const initial = students.find((s) => s.id === student);
-  const [sel, setSel] = useState(initial);
+  const [selId, setSelId] = useState<string | undefined>(student);
+  const sel = students.find((s) => s.id === selId);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<Certificate | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"studentName"|"studentId"|"course"|"institution"|"type"|"issueDate"|"expiryDate", string>;
-    setLoading(true);
-    const cert = await issueCertificate({
-      studentName: f.studentName, studentId: f.studentId, course: f.course, institution: f.institution,
-      type: f.type, issueDate: f.issueDate, expiryDate: f.expiryDate || undefined,
-    });
-    setLoading(false); setDone(cert);
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"course"|"type"|"issueDate"|"expiryDate", string>;
+    if (!sel) { setError("Please select a student."); return; }
+    if (f.expiryDate && f.expiryDate < f.issueDate) { setError("Expiry date must be after the issue date."); return; }
+    setError(null); setLoading(true);
+    const cert = await issueCertificate({ studentDbId: sel.dbId, course: f.course, type: f.type, issueDate: f.issueDate, expiryDate: f.expiryDate || undefined });
+    setLoading(false);
+    if (typeof cert === "string") { setError(cert); return; }
+    toast.success("Certificate created successfully.");
+    setDone(cert);
   };
 
   if (done) {
@@ -58,25 +62,26 @@ function Issue() {
 
   return (
     <>
-      <PageHeader title="Issue Certificate" subtitle="Fill in the details. A digital fingerprint is generated automatically." />
+      <PageHeader title="Issue Certificate" subtitle="Fill in the details. A unique public certificate ID is generated automatically." />
       <form onSubmit={submit} className="card grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
         <div className="sm:col-span-2">
-          <label htmlFor="pick" className="field-label">Choose an existing student (optional)</label>
-          <select id="pick" className="field" value={sel?.id ?? ""} onChange={(e) => setSel(students.find((s) => s.id === e.target.value))}>
-            <option value="">— Enter manually —</option>
-            {students.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
+          <label htmlFor="pick" className="field-label">Select student</label>
+          <select id="pick" className="field" required value={selId ?? ""} onChange={(e) => setSelId(e.target.value || undefined)}>
+            <option value="">— Choose a student —</option>
+            {students.map((s) => <option key={s.dbId} value={s.id}>{s.name} ({s.id})</option>)}
           </select>
+          {!students.length && <p className="mt-2 text-sm text-muted-foreground">Add a student first on the Students page.</p>}
         </div>
-        <Field key={`n${sel?.id}`} label="Student Name" id="studentName" required defaultValue={sel?.name} />
-        <Field key={`i${sel?.id}`} label="Student ID" id="studentId" required defaultValue={sel?.id} />
-        <Field key={`c${sel?.id}`} label="Course" id="course" required defaultValue={sel?.course} />
-        <Field label="Institution" id="institution" required defaultValue={user?.institution} />
+        <div><span className="field-label">Student ID</span><p className="field flex items-center bg-muted mono text-sm">{sel?.id ?? "—"}</p></div>
+        <Field key={`c${selId}`} label="Course" id="course" required defaultValue={sel?.course} />
+        <div><span className="field-label">Institution</span><p className="field flex items-center bg-muted text-sm">{user?.institution}</p></div>
         <div>
           <label htmlFor="type" className="field-label">Certificate Type</label>
           <select id="type" name="type" className="field" required>{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
         </div>
         <Field label="Issue Date" id="issueDate" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
         <Field label="Expiry Date (optional)" id="expiryDate" type="date" />
+        <div className="sm:col-span-2"><FormError msg={error} /></div>
         <div className="flex items-end">
           <button className="btn btn-primary w-full" disabled={loading}>{loading ? <><Spinner /> Generating certificate...</> : "Generate Certificate"}</button>
         </div>
