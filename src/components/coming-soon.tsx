@@ -4,7 +4,7 @@ const ITEMS = [
   { icon: Sparkles, t: "AI certificate extraction" },
   { icon: ScanEye, t: "AI-assisted anomaly detection" },
   { icon: Link2, t: "Algorand blockchain proof" },
-  { icon: Fingerprint, t: "SHA-256 certificate fingerprint" },
+  { icon: Fingerprint, t: "Blockchain proof of PDF fingerprint" },
 ];
 
 export function ComingSoon() {

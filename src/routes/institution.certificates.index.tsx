@@ -13,7 +13,7 @@ export const Route = createFileRoute("/institution/certificates/")({
 });
 
 function Certs() {
-  const { certificates: all, revoke } = useApp();
+  const { certificates: all, revoke, openFile } = useApp();
   const [q, setQ] = useState("");
   const certificates = all.filter((c) => `${c.id} ${c.studentName} ${c.course} ${c.institution}`.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -35,7 +35,7 @@ function Certs() {
                 <td className="px-4 py-3 text-muted-foreground">{c.institution}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.issueDate}</td>
                 <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
-                <td className="px-4 py-3"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} /></td>
+                <td className="px-4 py-3"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /></td>
               </tr>
             ))}
           </tbody>
@@ -47,7 +47,7 @@ function Certs() {
             <div className="flex items-center justify-between gap-2"><span className="mono text-xs">{c.id}</span><StatusBadge status={c.status} /></div>
             <p className="mt-3 font-semibold">{c.studentName}</p>
             <p className="text-sm text-muted-foreground">{c.course} · {c.issueDate}</p>
-            <div className="mt-4"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} /></div>
+            <div className="mt-4"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /></div>
           </div>
         ))}
       </div>
@@ -55,9 +55,10 @@ function Certs() {
   );
 }
 
-function Actions({ id, dbId, status, revoke }: { id: string; dbId: string; status: string; revoke: (dbId: string) => Promise<string | null> }) {
+function Actions({ id, dbId, status, revoke, hasPdf, openFile }: { id: string; dbId: string; status: string; revoke: (dbId: string) => Promise<string | null>; hasPdf: boolean; openFile: (dbId: string, dl: boolean) => Promise<string | null> }) {
   return (
     <div className="flex flex-wrap gap-2">
+      <button className="btn btn-outline btn-sm" disabled={!hasPdf} onClick={async () => { const e = await openFile(dbId, true); if (e) toast.error(e); }}>PDF</button>
       <Link to="/verify/$certificateId" params={{ certificateId: id }} className="btn btn-outline btn-sm">Verify</Link>
       <button className="btn btn-danger btn-sm" disabled={status === "REVOKED"} onClick={async () => {
         if (!confirm(`Revoke ${id}? This cannot be undone.`)) return;
