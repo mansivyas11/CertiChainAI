@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { inviteStudent } from "./certichain.functions";
+import { inviteStudent, issueCertificateWithPdf, getCertificateFileUrl } from "./certichain.functions";
 import { computeStatus, timeAgo, type Activity, type Certificate, type Role, type Student, type User } from "./mock-data";
 
 interface Ctx {
@@ -13,23 +13,24 @@ interface Ctx {
   requestPasswordReset: (email: string) => Promise<string | null>;
   logout: () => Promise<void>;
   addStudent: (s: { code: string; name: string; email: string; course: string; year: number }) => Promise<{ error?: string; warning?: string | null }>;
-  issueCertificate: (c: { studentDbId: string; course: string; type: string; issueDate: string; expiryDate?: string | undefined }) => Promise<Certificate | string>;
+  issueCertificate: (c: { studentDbId: string; course: string; type: string; issueDate: string; expiryDate?: string | undefined; grade?: string | undefined; description?: string | undefined }) => Promise<Certificate | string>;
+  openFile: (dbId: string, download: boolean) => Promise<string | null>;
   revoke: (dbId: string) => Promise<string | null>;
   findCertificate: (code: string) => Certificate | undefined;
   refresh: () => Promise<void>;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
-const CERT_SELECT = "id, certificate_code, course, certificate_type, issue_date, expiry_date, status, created_at, student_id, students(student_code, full_name), institutions(name)";
+const CERT_SELECT = "id, certificate_code, pdf_sha256, grade, description, course, certificate_type, issue_date, expiry_date, status, created_at, student_id, students(student_code, full_name), institutions(name)";
 
 type CertRow = {
   id: string; certificate_code: string; course: string; certificate_type: string; issue_date: string; expiry_date: string | null;
-  status: string; created_at: string; student_id: string; students: { student_code: string; full_name: string } | null; institutions: { name: string } | null;
+  status: string; created_at: string; student_id: string; pdf_sha256: string | null; grade: string | null; description: string | null; students: { student_code: string; full_name: string } | null; institutions: { name: string } | null;
 };
 const mapCert = (r: CertRow): Certificate => ({
   dbId: r.id, id: r.certificate_code, studentDbId: r.student_id, studentId: r.students?.student_code ?? "", studentName: r.students?.full_name ?? "",
   course: r.course, institution: r.institutions?.name ?? "", type: r.certificate_type, issueDate: r.issue_date,
-  expiryDate: r.expiry_date ?? undefined, status: computeStatus(r.status, r.expiry_date), createdAt: r.created_at,
+  expiryDate: r.expiry_date ?? undefined, status: computeStatus(r.status, r.expiry_date), createdAt: r.created_at, sha256: r.pdf_sha256, grade: r.grade, description: r.description,
 });
 
 async function loadAll(uid: string, email: string) {
@@ -63,6 +64,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [activity, setActivity] = useState<Activity[]>([]);
   const invite = useServerFn(inviteStudent);
+  const issueFn = useServerFn(issueCertificateWithPdf);
+  const fileFn = useServerFn(getCertificateFileUrl);
 
   const reload = useCallback(async () => {
     const { data: { user: au } } = await supabase.auth.getUser();
@@ -128,15 +131,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch { return { error: "We couldn't add this student. Please try again." }; }
     },
     issueCertificate: async (c) => {
-      const { data: inst } = await supabase.rpc("my_institution_id");
-      if (!inst) return "Your account isn't linked to an institution.";
-      const { data, error } = await supabase.from("certificates").insert({
-        student_id: c.studentDbId, institution_id: inst, course: c.course.trim(), certificate_type: c.type,
-        issue_date: c.issueDate, expiry_date: c.expiryDate || null,
-      }).select(CERT_SELECT).single();
-      if (error || !data) return error?.message.includes("Expiry") ? "Expiry date must be after the issue date." : "We couldn't create this certificate. Please try again.";
-      await reload();
-      return mapCert(data as unknown as CertRow);
+      try {
+        const r = await issueFn({ data: { ...c, ...(c.expiryDate ? {} : { expiryDate: undefined }) } });
+        if (!r.ok) return r.error;
+        const { data } = await supabase.from("certificates").select(CERT_SELECT).eq("id", r.dbId).single();
+        await reload();
+        return data ? mapCert(data as unknown as CertRow) : "Certificate created, but we couldn't load it.";
+      } catch { return "We couldn't create this certificate. Please try again."; }
+    },
+    openFile: async (dbId, download) => {
+      const w = download ? null : window.open("about:blank", "_blank");
+      try {
+        const r = await fileFn({ data: { dbId, download } });
+        if (!r.ok) { w?.close(); return r.error; }
+        if (w) w.location.href = r.url; else window.location.href = r.url;
+        return null;
+      } catch { w?.close(); return "We couldn't open the certificate file."; }
     },
     revoke: async (dbId) => {
       const { error } = await supabase.from("certificates").update({ status: "revoked" }).eq("id", dbId);
@@ -146,7 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     findCertificate: (code) => certificates.find((c) => c.id.toLowerCase() === code.trim().toLowerCase()),
     refresh: reload,
-  }), [hydrated, loading, user, students, certificates, activity, reload, invite]);
+  }), [hydrated, loading, user, students, certificates, activity, reload, invite, issueFn, fileFn]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
@@ -162,10 +172,3 @@ export function verifyUrl(id: string) {
   return `${origin}/verify/${id}`;
 }
 
-export function downloadCertificate(c: Certificate) {
-  const text = `CertiChain AI — CERTIFICATE RECORD\n\nCertificate ID: ${c.id}\nStudent: ${c.studentName} (${c.studentId})\nCourse: ${c.course}\nType: ${c.type}\nInstitution: ${c.institution}\nIssue date: ${c.issueDate}${c.expiryDate ? `\nExpiry date: ${c.expiryDate}` : ""}\nStatus: ${c.status}\n\nVerify at: ${verifyUrl(c.id)}\n\nSHA-256 fingerprinting and blockchain proof will be added in a later stage.`;
-  const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = `${c.id}.txt`; a.click();
-  URL.revokeObjectURL(url);
-}

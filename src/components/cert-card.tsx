@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Download, Share2, ShieldCheck, Award } from "lucide-react";
 import { toast } from "sonner";
-import { downloadCertificate, verifyUrl } from "@/lib/app-store";
+import { useApp, verifyUrl } from "@/lib/app-store";
 import type { Certificate } from "@/lib/mock-data";
 import { StatusBadge } from "./brand";
 
@@ -11,6 +11,7 @@ export async function shareCert(id: string) {
 }
 
 export function CertCard({ c }: { c: Certificate }) {
+  const { openFile } = useApp();
   return (
     <article className="card flex flex-col p-5">
       <div className="flex items-start justify-between gap-3">
@@ -25,7 +26,7 @@ export function CertCard({ c }: { c: Certificate }) {
         <Link to="/student/certificates/$certificateId" params={{ certificateId: c.id }} className="btn btn-primary btn-sm col-span-2">View Certificate</Link>
         <Link to="/verify/$certificateId" params={{ certificateId: c.id }} className="btn btn-outline btn-sm"><ShieldCheck className="h-4 w-4" /> Verify</Link>
         <button className="btn btn-outline btn-sm" onClick={() => shareCert(c.id)}><Share2 className="h-4 w-4" /> Share</button>
-        <button className="btn btn-ghost btn-sm col-span-2" onClick={() => downloadCertificate(c)}><Download className="h-4 w-4" /> Download</button>
+        <button className="btn btn-ghost btn-sm col-span-2" disabled={!c.sha256} onClick={async () => { const e = await openFile(c.dbId, true); if (e) toast.error(e); }}><Download className="h-4 w-4" /> Download PDF</button>
       </div>
     </article>
   );
