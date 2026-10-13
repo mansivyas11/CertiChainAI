@@ -107,6 +107,6 @@ export async function renderCertificatePdf(i: PdfInput): Promise<Uint8Array> {
 }
 
 export async function sha256Hex(bytes: Uint8Array) {
-  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  const buf = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>);
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
