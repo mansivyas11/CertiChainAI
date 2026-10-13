@@ -16,40 +16,64 @@ export type Database = {
     Tables: {
       certificates: {
         Row: {
+          blockchain_network: string | null
+          blockchain_tx_id: string | null
           certificate_code: string
           certificate_type: string
           course: string
           created_at: string
+          description: string | null
           expiry_date: string | null
+          grade: string | null
+          hash_algorithm: string
           id: string
           institution_id: string
           issue_date: string
+          issued_by: string | null
+          pdf_sha256: string | null
+          pdf_storage_path: string | null
           revoked_at: string | null
           status: Database["public"]["Enums"]["cert_status"]
           student_id: string
         }
         Insert: {
+          blockchain_network?: string | null
+          blockchain_tx_id?: string | null
           certificate_code?: string
           certificate_type: string
           course: string
           created_at?: string
+          description?: string | null
           expiry_date?: string | null
+          grade?: string | null
+          hash_algorithm?: string
           id?: string
           institution_id: string
           issue_date: string
+          issued_by?: string | null
+          pdf_sha256?: string | null
+          pdf_storage_path?: string | null
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["cert_status"]
           student_id: string
         }
         Update: {
+          blockchain_network?: string | null
+          blockchain_tx_id?: string | null
           certificate_code?: string
           certificate_type?: string
           course?: string
           created_at?: string
+          description?: string | null
           expiry_date?: string | null
+          grade?: string | null
+          hash_algorithm?: string
           id?: string
           institution_id?: string
           issue_date?: string
+          issued_by?: string | null
+          pdf_sha256?: string | null
+          pdf_storage_path?: string | null
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["cert_status"]
           student_id?: string

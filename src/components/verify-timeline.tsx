@@ -4,6 +4,7 @@ export function VerifyTimeline({ revoked, label }: { revoked?: boolean; label?: 
   const items = [
     { t: "Certificate Created", done: true },
     { t: "Record Found in Issuer Database", done: true },
+    { t: "PDF SHA-256 Fingerprint Stored", done: true },
     { t: "Blockchain Proof — Coming Soon", done: false },
     { t: revoked ? `Verification Failed — ${label ?? "Revoked"}` : "Verification Completed", done: !revoked },
   ];

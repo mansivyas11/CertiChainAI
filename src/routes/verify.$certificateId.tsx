@@ -6,6 +6,7 @@ import { FloatingWords, Spinner } from "@/components/brand";
 import { PublicHeader } from "@/components/public-header";
 import { VerifyTimeline } from "@/components/verify-timeline";
 import { ComingSoon } from "@/components/coming-soon";
+import { FingerprintBox } from "@/components/fingerprint";
 import { verifyCertificate } from "@/lib/certichain.functions";
 import { seo } from "@/lib/seo";
 
@@ -53,7 +54,7 @@ function Result() {
                   <div key={i}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-0.5 font-semibold">{v}</dd></div>
                 ))}
               </dl>
-              <div className="sm:col-span-2"><VerifyTimeline revoked={!ok} label={r.status === "EXPIRED" ? "Expired" : "Revoked"} /></div>
+              <div className="space-y-5 sm:col-span-2"><VerifyTimeline revoked={!ok} label={r.status === "EXPIRED" ? "Expired" : "Revoked"} /><FingerprintBox hash={r.sha256} label="Stored PDF fingerprint" /><p className="text-xs text-muted-foreground">To confirm a PDF copy is unaltered, upload it on the Verify page.</p></div>
             </div>
           </div>
         )}

@@ -6,7 +6,7 @@ export interface User { id: string; name: string; email: string; role: Role; ins
 export interface Student { dbId: string; id: string; name: string; email: string; course: string; year: number; status: "Active" | "Invited" }
 export interface Certificate {
   dbId: string; id: string; studentDbId: string; studentId: string; studentName: string; course: string; institution: string;
-  type: string; issueDate: string; expiryDate?: string | undefined; status: CertStatus; createdAt: string;
+  type: string; issueDate: string; expiryDate?: string | undefined; status: CertStatus; createdAt: string; sha256: string | null; grade: string | null; description: string | null;
 }
 export interface Activity { kind: "issued" | "verified" | "added" | "revoked"; text: string; time: string }
 

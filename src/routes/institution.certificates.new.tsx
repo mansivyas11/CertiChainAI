@@ -6,6 +6,7 @@ import { PageHeader, Protected } from "@/components/app-shell";
 import { Field, FormError } from "@/components/auth-layout";
 import { toast } from "sonner";
 import { Spinner, StatusBadge } from "@/components/brand";
+import { FingerprintBox } from "@/components/fingerprint";
 import { useApp } from "@/lib/app-store";
 import type { Certificate } from "@/lib/mock-data";
 import { seo } from "@/lib/seo";
@@ -19,7 +20,8 @@ export const Route = createFileRoute("/institution/certificates/new")({
 const TYPES = ["Degree Certificate", "Diploma", "Course Completion", "Certificate of Merit", "Internship Certificate"];
 
 function Issue() {
-  const { students, issueCertificate, user } = useApp();
+  const { students, issueCertificate, user, openFile } = useApp();
+  const open = async (dbId: string, dl: boolean) => { const e = await openFile(dbId, dl); if (e) toast.error(e); };
   const { student } = Route.useSearch();
   const [selId, setSelId] = useState<string | undefined>(student);
   const sel = students.find((s) => s.id === selId);
@@ -29,11 +31,11 @@ function Issue() {
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"course"|"type"|"issueDate"|"expiryDate", string>;
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as unknown as Record<"course"|"type"|"issueDate"|"expiryDate"|"grade"|"description", string>;
     if (!sel) { setError("Please select a student."); return; }
     if (f.expiryDate && f.expiryDate < f.issueDate) { setError("Expiry date must be after the issue date."); return; }
     setError(null); setLoading(true);
-    const cert = await issueCertificate({ studentDbId: sel.dbId, course: f.course, type: f.type, issueDate: f.issueDate, expiryDate: f.expiryDate || undefined });
+    const cert = await issueCertificate({ studentDbId: sel.dbId, course: f.course, type: f.type, issueDate: f.issueDate, expiryDate: f.expiryDate || undefined, grade: f.grade?.trim() || undefined, description: f.description?.trim() || undefined });
     setLoading(false);
     if (typeof cert === "string") { setError(cert); return; }
     toast.success("Certificate created successfully.");
@@ -48,21 +50,24 @@ function Issue() {
           <h1 className="mt-4 text-2xl font-bold">Certificate Created Successfully</h1>
         </div>
         <dl className="mt-6 divide-y rounded-xl border text-sm">
-          {[["Certificate ID", <span className="mono">{done.id}</span>], ["Student Name", done.studentName], ["Course", done.course], ["Institution", done.institution], ["Issue Date", done.issueDate], ["Status", <StatusBadge status={done.status} />]].map(([k, v], i) => (
+          {[["Certificate ID", <span className="mono">{done.id}</span>], ["Student Name", done.studentName], ["Student ID", done.studentId], ["Type", done.type], ["Course", done.course], ["Institution", done.institution], ["Issue Date", done.issueDate], ["Status", <StatusBadge status={done.status} />]].map(([k, v], i) => (
             <div key={i} className="flex items-center justify-between gap-4 px-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
           ))}
         </dl>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link to="/verify/$certificateId" params={{ certificateId: done.id }} className="btn btn-primary flex-1">View Certificate</Link>
-          <Link to="/institution/dashboard" className="btn btn-outline flex-1">Return to Dashboard</Link>
+        <div className="mt-6"><FingerprintBox hash={done.sha256} /></div>
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <button className="btn btn-outline" onClick={() => open(done.dbId, false)}>Preview Certificate</button>
+          <button className="btn btn-primary" onClick={() => open(done.dbId, true)}>Download PDF</button>
+          <Link to="/verify/$certificateId" params={{ certificateId: done.id }} className="btn btn-outline">View Verification Page</Link>
         </div>
+        <Link to="/institution/dashboard" className="btn btn-ghost mt-3 w-full">Return to Dashboard</Link>
       </div>
     );
   }
 
   return (
     <>
-      <PageHeader title="Issue Certificate" subtitle="Fill in the details. A unique public certificate ID is generated automatically." />
+      <PageHeader title="Issue Certificate" subtitle="Fill in the details. A PDF is generated and its SHA-256 fingerprint is stored securely." />
       <form onSubmit={submit} className="card grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
         <div className="sm:col-span-2">
           <label htmlFor="pick" className="field-label">Select student</label>
@@ -81,9 +86,15 @@ function Issue() {
         </div>
         <Field label="Issue Date" id="issueDate" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
         <Field label="Expiry Date (optional)" id="expiryDate" type="date" />
+        <div><span className="field-label">Student Name</span><p className="field flex items-center bg-muted text-sm">{sel?.name ?? "—"}</p></div>
+        <Field label="Grade or Achievement (optional)" id="grade" maxLength={100} placeholder="e.g. First Class with Distinction" />
+        <div className="sm:col-span-2">
+          <label htmlFor="description" className="field-label">Description (optional)</label>
+          <textarea id="description" name="description" maxLength={500} rows={3} className="field py-2" placeholder="Short description shown on the certificate" />
+        </div>
         <div className="sm:col-span-2"><FormError msg={error} /></div>
         <div className="flex items-end">
-          <button className="btn btn-primary w-full" disabled={loading}>{loading ? <><Spinner /> Generating certificate...</> : "Generate Certificate"}</button>
+          <button className="btn btn-primary w-full" disabled={loading}>{loading ? <><Spinner /> Generating PDF & fingerprint...</> : "Generate Certificate"}</button>
         </div>
       </form>
     </>
