@@ -6,7 +6,7 @@ export interface User { id: string; name: string; email: string; role: Role; ins
 export interface Student { dbId: string; id: string; name: string; email: string; course: string; year: number; status: "Active" | "Invited" }
 export interface Certificate {
   dbId: string; id: string; studentDbId: string; studentId: string; studentName: string; course: string; institution: string;
-  type: string; issueDate: string; expiryDate?: string | undefined; status: CertStatus; createdAt: string; sha256: string | null; grade: string | null; description: string | null;
+  type: string; issueDate: string; expiryDate?: string | undefined; status: CertStatus; createdAt: string; sha256: string | null; chain?: ChainProof; grade: string | null; description: string | null;
 }
 export interface Activity { kind: "issued" | "verified" | "added" | "revoked"; text: string; time: string }
 
@@ -23,3 +23,5 @@ export function timeAgo(iso: string) {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return `${Math.floor(s / 86400)} d ago`;
 }
+
+export interface ChainProof { status: string; txId: string | null; network: string | null; round: number | null; error?: string | null }

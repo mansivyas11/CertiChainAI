@@ -54,7 +54,7 @@ function Issue() {
             <div key={i} className="flex items-center justify-between gap-4 px-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
           ))}
         </dl>
-        <div className="mt-6"><FingerprintBox hash={done.sha256} /></div>
+        <div className="mt-6"><FingerprintBox hash={done.sha256} chain={done.chain} /></div>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <button className="btn btn-outline" onClick={() => open(done.dbId, false)}>Preview Certificate</button>
           <button className="btn btn-primary" onClick={() => open(done.dbId, true)}>Download PDF</button>
