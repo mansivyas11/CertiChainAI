@@ -5,7 +5,7 @@ import type { ChainProof } from "@/lib/mock-data";
 
 const explorer = (tx: string) => `https://lora.algokit.io/testnet/transaction/${tx}`;
 
-export function ChainLine({ chain }: { chain?: ChainProof | null }) {
+export function ChainLine({ chain }: { chain?: ChainProof | null | undefined }) {
   if (!chain || chain.status === "NOT_CONFIGURED")
     return <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><Link2 className="h-3.5 w-3.5" /> Blockchain proof: Algorand TestNet is not configured yet.</p>;
   if (chain.status === "CONFIRMED" && chain.txId)
@@ -20,7 +20,7 @@ export function ChainLine({ chain }: { chain?: ChainProof | null }) {
   return <p className="mt-3 flex items-center gap-2 text-xs text-destructive"><Link2 className="h-3.5 w-3.5" /> Blockchain anchoring failed{chain.error ? `: ${chain.error}` : "."}</p>;
 }
 
-export function FingerprintBox({ hash, label = "PDF SHA-256 fingerprint", chain }: { hash: string | null | undefined; label?: string; chain?: ChainProof | null }) {
+export function FingerprintBox({ hash, label = "PDF SHA-256 fingerprint", chain }: { hash: string | null | undefined; label?: string; chain?: ChainProof | null | undefined }) {
   const [full, setFull] = useState(false);
   return (
     <div className="rounded-xl border bg-muted/50 p-4">
