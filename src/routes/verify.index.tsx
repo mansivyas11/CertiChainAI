@@ -120,3 +120,41 @@ function Verify() {
     </div>
   );
 }
+
+function PdfResult({ r, onReset }: { r: PdfRes; onReset: () => void }) {
+  const rec = r.record;
+  const genuine = r.check === "match" && rec?.status === "ACTIVE";
+  const view = r.check === "not_found"
+    ? { tone: "bg-muted", Icon: SearchX, title: "No matching certificate", body: "This file doesn't match any certificate issued through CertiChain AI." }
+    : r.check === "mismatch"
+    ? { tone: "bg-destructive-soft text-destructive", Icon: AlertTriangle, title: "File has been altered", body: "This PDF is different from the one the institution issued. Do not trust it." }
+    : r.check === "no_fingerprint"
+    ? { tone: "bg-warning-soft text-warning", Icon: AlertTriangle, title: "No fingerprint on record", body: "The certificate exists, but no original PDF was stored to compare against." }
+    : genuine
+    ? { tone: "bg-success-soft text-success", Icon: ShieldCheck, title: "Genuine & unaltered", body: "This file exactly matches the institution's original." }
+    : { tone: "bg-warning-soft text-warning", Icon: AlertTriangle, title: rec?.status === "REVOKED" ? "Original file, but revoked" : "Original file, but expired", body: "The file is unaltered, but the certificate is no longer valid." };
+  const { Icon } = view;
+  return (
+    <div className="overflow-hidden rounded-xl border animate-fade-in">
+      <div className={`flex items-center gap-3 p-4 ${view.tone}`}>
+        <Icon className="h-8 w-8 shrink-0" />
+        <div><p className="font-bold">{view.title}</p><p className="text-sm opacity-80">{view.body}</p></div>
+      </div>
+      <div className="space-y-3 p-4 text-sm">
+        {rec?.found && (
+          <dl className="grid grid-cols-2 gap-3">
+            {[["Certificate ID", rec.code], ["Student", rec.studentName], ["Course", rec.course], ["Institution", rec.institution], ["Issue Date", rec.issueDate]].map(([k, v]) => (
+              <div key={k}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-semibold break-words">{v}</dd></div>
+            ))}
+          </dl>
+        )}
+        {r.uploadedSha256 && <div><p className="text-xs text-muted-foreground">Uploaded file fingerprint</p><p className="mono break-all text-xs">{r.uploadedSha256}</p></div>}
+        {r.check === "mismatch" && rec?.sha256 && <div><p className="text-xs text-muted-foreground">Expected fingerprint</p><p className="mono break-all text-xs">{rec.sha256}</p></div>}
+        <div className="flex flex-wrap gap-2 pt-2">
+          {rec?.code && <Link to="/verify/$certificateId" params={{ certificateId: rec.code }} className="btn btn-primary btn-sm">View full record</Link>}
+          <button className="btn btn-ghost btn-sm" onClick={onReset}>Check another file</button>
+        </div>
+      </div>
+    </div>
+  );
+}
