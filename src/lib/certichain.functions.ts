@@ -124,7 +124,7 @@ export const getCertificateFileUrl = createServerFn({ method: "POST" })
 export interface VerifyResult {
   found: boolean; status?: "ACTIVE" | "REVOKED" | "EXPIRED";
   code?: string; studentName?: string; course?: string; type?: string; institution?: string;
-  issueDate?: string; expiryDate?: string | null; revokedAt?: string | null; sha256?: string | null;
+  issueDate?: string; expiryDate?: string | null; revokedAt?: string | null; sha256?: string | null; chain?: import("./mock-data").ChainProof | undefined;
 }
 
 const CERT_PUBLIC = "id, certificate_code, course, certificate_type, issue_date, expiry_date, status, revoked_at, pdf_sha256, students(full_name), institutions(name)";
