@@ -16,7 +16,12 @@ export type Database = {
     Tables: {
       certificates: {
         Row: {
+          blockchain_anchored_at: string | null
+          blockchain_confirmed_round: number | null
+          blockchain_error: string | null
           blockchain_network: string | null
+          blockchain_sender: string | null
+          blockchain_status: string
           blockchain_tx_id: string | null
           certificate_code: string
           certificate_type: string
@@ -37,7 +42,12 @@ export type Database = {
           student_id: string
         }
         Insert: {
+          blockchain_anchored_at?: string | null
+          blockchain_confirmed_round?: number | null
+          blockchain_error?: string | null
           blockchain_network?: string | null
+          blockchain_sender?: string | null
+          blockchain_status?: string
           blockchain_tx_id?: string | null
           certificate_code?: string
           certificate_type: string
@@ -58,7 +68,12 @@ export type Database = {
           student_id: string
         }
         Update: {
+          blockchain_anchored_at?: string | null
+          blockchain_confirmed_round?: number | null
+          blockchain_error?: string | null
           blockchain_network?: string | null
+          blockchain_sender?: string | null
+          blockchain_status?: string
           blockchain_tx_id?: string | null
           certificate_code?: string
           certificate_type?: string
