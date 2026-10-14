@@ -1,11 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Hash, QrCode, Upload } from "lucide-react";
+import { AlertTriangle, Hash, QrCode, SearchX, ShieldCheck, Upload } from "lucide-react";
 import { FloatingWords, Spinner } from "@/components/brand";
 import { FormError } from "@/components/auth-layout";
 import { PublicHeader } from "@/components/public-header";
 import { useServerFn } from "@tanstack/react-start";
-import { verifyCertificate } from "@/lib/certichain.functions";
+import { verifyCertificate, verifyPdf, type PdfCheck, type VerifyResult } from "@/lib/certichain.functions";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/verify/")({
@@ -14,13 +14,23 @@ export const Route = createFileRoute("/verify/")({
 });
 
 type Tab = "id" | "upload" | "qr";
+type PdfRes = { check: PdfCheck; uploadedSha256?: string; record?: VerifyResult };
+
+const toBase64 = (f: File) => new Promise<string>((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(",")[1] ?? "");
+  r.onerror = () => rej(r.error);
+  r.readAsDataURL(f);
+});
 
 function Verify() {
   const verify = useServerFn(verifyCertificate);
+  const checkFile = useServerFn(verifyPdf);
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("id");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pdf, setPdf] = useState<PdfRes | null>(null);
 
   const run = async (id: string | undefined, notFound: string) => {
     setLoading(true); setError(null);
@@ -30,6 +40,20 @@ function Verify() {
       if (!r.found || !("code" in r) || !r.code) return setError(notFound);
       navigate({ to: "/verify/$certificateId", params: { certificateId: r.code } });
     } catch { setLoading(false); setError("The certificate could not be verified."); }
+  };
+
+  const checkPdf = async (f: File) => {
+    setError(null);
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") return setError("Please upload the certificate PDF file.");
+    if (f.size > 10 * 1024 * 1024) return setError("That file is larger than 10 MB.");
+    setLoading(true);
+    try {
+      const code = f.name.toUpperCase().match(/CC-\d{4}-[A-Z0-9]{6,8}/)?.[0];
+      const r = await checkFile({ data: { fileBase64: await toBase64(f), code } });
+      if (r.check === "unprocessable") setError("This file couldn't be read as a PDF.");
+      else setPdf(r);
+    } catch { setError("The certificate could not be verified. Please try again."); }
+    setLoading(false);
   };
 
   const tabs = [{ k: "id", l: "Certificate ID", i: Hash }, { k: "upload", l: "Upload Certificate", i: Upload }, { k: "qr", l: "QR Code", i: QrCode }] as const;
@@ -62,17 +86,17 @@ function Verify() {
             )}
             {tab === "upload" && (
               <div className="space-y-4">
-                <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center transition hover:border-success hover:bg-success-soft/40">
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                  <span className="font-semibold">Upload Certificate</span>
-                  <span className="text-xs text-muted-foreground">PDF, PNG or TXT · we read the certificate ID from the file name (AI extraction coming soon)</span>
-                  <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.txt" onChange={(e) => {
-                    const name = e.target.files?.[0]?.name ?? "";
-                    const id = name.toUpperCase().match(/CC-\d{4}-[A-Z0-9]{6,8}/)?.[0];
-                    run(id, "The certificate could not be verified.");
-                  }} />
-                </label>
-                {loading && <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><Spinner /> Verifying certificate...</p>}
+                {!pdf ? (
+                  <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center transition hover:border-success hover:bg-success-soft/40">
+                    <Upload className="h-8 w-8 text-muted-foreground" />
+                    <span className="font-semibold">Upload Certificate PDF</span>
+                    <span className="text-xs text-muted-foreground">PDF up to 10 MB · we compare its SHA-256 fingerprint with the issuer's record</span>
+                    <input type="file" className="sr-only" accept="application/pdf,.pdf" disabled={loading} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) checkPdf(f); }} />
+                  </label>
+                ) : (
+                  <PdfResult r={pdf} onReset={() => setPdf(null)} />
+                )}
+                {loading && <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><Spinner /> Checking file fingerprint...</p>}
                 <FormError msg={error} />
               </div>
             )}

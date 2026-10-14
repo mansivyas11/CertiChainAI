@@ -166,9 +166,9 @@ export const verifyPdf = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data }): Promise<{ check: PdfCheck; uploadedSha256?: string; record?: VerifyResult }> => {
     let bytes: Uint8Array;
-    try { bytes = Uint8Array.from(Buffer.from(data.fileBase64, "base64")); } catch { return { check: "unprocessable" }; }
+    try { const bin = atob(data.fileBase64); bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); } catch { return { check: "unprocessable" }; }
     if (bytes.length === 0 || bytes.length > MAX_PDF) return { check: "unprocessable" };
-    if (Buffer.from(bytes.slice(0, 5)).toString("latin1") !== "%PDF-") return { check: "unprocessable" };
+    if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return { check: "unprocessable" };
 
     const { sha256Hex } = await import("./certificate-pdf.server");
     const hash = await sha256Hex(bytes);
