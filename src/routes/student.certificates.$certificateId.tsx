@@ -36,7 +36,7 @@ function Detail() {
               <div key={i}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 font-semibold">{v}</dd></div>
             ))}
           </dl>
-          <div className="mt-6"><FingerprintBox hash={c.sha256} /></div>
+          <div className="mt-6"><FingerprintBox hash={c.sha256} chain={c.chain} /></div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button className="btn btn-primary" disabled={!c.sha256} onClick={async () => { const e = await openFile(c.dbId, true); if (e) toast.error(e); }}><Download className="h-4 w-4" /> Download Certificate</button>
             <button className="btn btn-outline" onClick={() => shareCert(c.id)}><Share2 className="h-4 w-4" /> Share Verification</button>

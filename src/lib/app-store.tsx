@@ -21,16 +21,16 @@ interface Ctx {
 }
 
 const AppCtx = createContext<Ctx | null>(null);
-const CERT_SELECT = "id, certificate_code, pdf_sha256, grade, description, course, certificate_type, issue_date, expiry_date, status, created_at, student_id, students(student_code, full_name), institutions(name)";
+const CERT_SELECT = "id, certificate_code, pdf_sha256, blockchain_status, blockchain_tx_id, blockchain_network, blockchain_confirmed_round, blockchain_error, grade, description, course, certificate_type, issue_date, expiry_date, status, created_at, student_id, students(student_code, full_name), institutions(name)";
 
 type CertRow = {
   id: string; certificate_code: string; course: string; certificate_type: string; issue_date: string; expiry_date: string | null;
-  status: string; created_at: string; student_id: string; pdf_sha256: string | null; grade: string | null; description: string | null; students: { student_code: string; full_name: string } | null; institutions: { name: string } | null;
+  status: string; created_at: string; student_id: string; pdf_sha256: string | null; blockchain_status: string; blockchain_tx_id: string | null; blockchain_network: string | null; blockchain_confirmed_round: number | null; blockchain_error: string | null; grade: string | null; description: string | null; students: { student_code: string; full_name: string } | null; institutions: { name: string } | null;
 };
 const mapCert = (r: CertRow): Certificate => ({
   dbId: r.id, id: r.certificate_code, studentDbId: r.student_id, studentId: r.students?.student_code ?? "", studentName: r.students?.full_name ?? "",
   course: r.course, institution: r.institutions?.name ?? "", type: r.certificate_type, issueDate: r.issue_date,
-  expiryDate: r.expiry_date ?? undefined, status: computeStatus(r.status, r.expiry_date), createdAt: r.created_at, sha256: r.pdf_sha256, grade: r.grade, description: r.description,
+  expiryDate: r.expiry_date ?? undefined, status: computeStatus(r.status, r.expiry_date), createdAt: r.created_at, sha256: r.pdf_sha256, chain: { status: r.blockchain_status, txId: r.blockchain_tx_id, network: r.blockchain_network, round: r.blockchain_confirmed_round, error: r.blockchain_error }, grade: r.grade, description: r.description,
 });
 
 async function loadAll(uid: string, email: string) {

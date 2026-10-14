@@ -1,0 +1,68 @@
+// Server-only: anchors certificate fingerprints on Algorand TestNet.
+import algosdk from "algosdk";
+
+const DEFAULT_ALGOD = "https://testnet-api.algonode.cloud";
+const DEFAULT_INDEXER = "https://testnet-idx.algonode.cloud";
+export const NETWORK = "algorand-testnet";
+
+export function proofNote(code: string, sha256: string) {
+  return JSON.stringify({ app: "CertiChain AI", v: 1, code, sha256 });
+}
+
+function algod() {
+  return new algosdk.Algodv2(process.env["ALGORAND_ALGOD_TOKEN"] ?? "", process.env["ALGORAND_ALGOD_URL"] || DEFAULT_ALGOD, "");
+}
+
+export type AnchorUpdate = {
+  blockchain_status: "PENDING" | "CONFIRMED" | "FAILED" | "NOT_CONFIGURED";
+  blockchain_network?: string; blockchain_tx_id?: string; blockchain_sender?: string;
+  blockchain_confirmed_round?: number; blockchain_anchored_at?: string; blockchain_error?: string | null;
+};
+
+/** Submits a 0-ALGO self-payment carrying the proof note. `onSubmitted` persists the tx id before waiting. */
+export async function anchorFingerprint(code: string, sha256: string, onSubmitted: (u: AnchorUpdate) => Promise<void>): Promise<AnchorUpdate> {
+  const mnemonic = process.env["ALGORAND_ISSUER_MNEMONIC"];
+  if (!mnemonic) return { blockchain_status: "NOT_CONFIGURED", blockchain_error: null };
+  let acct: algosdk.Account;
+  try { acct = algosdk.mnemonicToSecretKey(mnemonic.trim()); } catch { return { blockchain_status: "FAILED", blockchain_error: "Issuer wallet is misconfigured." }; }
+  const sender = acct.addr.toString();
+  const client = algod();
+  let txId: string;
+  try {
+    const info = await client.accountInformation(sender).do();
+    if (BigInt(info.amount) < 101_000n) return { blockchain_status: "FAILED", blockchain_sender: sender, blockchain_error: "Issuer wallet has insufficient TestNet ALGO." };
+    const params = await client.getTransactionParams().do();
+    const txn = algosdk.makePaymentTxnWithSuggestedParamsFromObject({
+      sender, receiver: sender, amount: 0, note: new TextEncoder().encode(proofNote(code, sha256)), suggestedParams: params,
+    });
+    txId = txn.txID();
+    await client.sendRawTransaction(txn.signTxn(acct.sk)).do();
+  } catch (e) {
+    console.error("algorand submit", e);
+    return { blockchain_status: "FAILED", blockchain_sender: sender, blockchain_error: "Algorand network error while submitting." };
+  }
+  await onSubmitted({ blockchain_status: "PENDING", blockchain_network: NETWORK, blockchain_tx_id: txId, blockchain_sender: sender, blockchain_error: null });
+  return confirm(txId);
+}
+
+/** Waits for (or re-checks) confirmation of an already-submitted transaction. Never resubmits. */
+export async function confirm(txId: string): Promise<AnchorUpdate> {
+  try {
+    const res = await algosdk.waitForConfirmation(algod(), txId, 10);
+    return { blockchain_status: "CONFIRMED", blockchain_confirmed_round: Number(res.confirmedRound), blockchain_anchored_at: new Date().toISOString(), blockchain_error: null };
+  } catch (e) {
+    console.error("algorand confirm", e);
+    return { blockchain_status: "PENDING", blockchain_error: null };
+  }
+}
+
+/** Reads the transaction back from the public indexer and checks its note matches the stored proof. */
+export async function readOnChain(txId: string, code: string, sha256: string) {
+  try {
+    const r = await fetch(`${process.env["ALGORAND_INDEXER_URL"] || DEFAULT_INDEXER}/v2/transactions/${txId}`);
+    if (!r.ok) return { onChain: false, matches: false };
+    const j = (await r.json()) as { transaction?: { note?: string; "confirmed-round"?: number } };
+    const note = j.transaction?.note ? atob(j.transaction.note) : "";
+    return { onChain: true, matches: note === proofNote(code, sha256), round: j.transaction?.["confirmed-round"] ?? null };
+  } catch { return { onChain: false, matches: false }; }
+}
