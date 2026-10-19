@@ -59,12 +59,14 @@ export async function confirm(txId: string): Promise<AnchorUpdate> {
 }
 
 /** Reads the transaction back from the public indexer and checks its note matches the stored proof. */
-export async function readOnChain(txId: string, code: string, sha256: string) {
+export async function readOnChain(txId: string, code: string, sha256: string, sender: string | null) {
   try {
-    const r = await fetch(`${process.env["ALGORAND_INDEXER_URL"] || DEFAULT_INDEXER}/v2/transactions/${txId}`);
+    const r = await fetch(`${process.env["ALGORAND_INDEXER_URL"] || DEFAULT_INDEXER}/v2/transactions/${encodeURIComponent(txId)}`, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) return { onChain: false, matches: false };
-    const j = (await r.json()) as { transaction?: { note?: string; "confirmed-round"?: number } };
-    const note = j.transaction?.note ? atob(j.transaction.note) : "";
-    return { onChain: true, matches: note === proofNote(code, sha256), round: j.transaction?.["confirmed-round"] ?? null };
+    const j = (await r.json()) as { transaction?: { id?: string; sender?: string; note?: string; "tx-type"?: string; "confirmed-round"?: number; "payment-transaction"?: { receiver?: string; amount?: number } } };
+    const tx = j.transaction;
+    if (!tx || !tx["confirmed-round"]) return { onChain: false, matches: false };
+    const note = tx.note ? atob(tx.note) : "";
+    return { onChain: true, matches: tx.id === txId && !!sender && tx.sender === sender && tx["tx-type"] === "pay" && tx["payment-transaction"]?.receiver === sender && tx["payment-transaction"]?.amount === 0 && note === proofNote(code, sha256), round: tx["confirmed-round"] };
   } catch { return { onChain: false, matches: false }; }
 }

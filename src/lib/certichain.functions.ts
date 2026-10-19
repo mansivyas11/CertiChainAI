@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { certificateVerificationUrl } from "./certificate-links";
 
 const studentSchema = z.object({
   code: z.string().trim().min(1).max(60),
@@ -86,7 +87,7 @@ export const issueCertificateWithPdf = createServerFn({ method: "POST" })
 
     const { renderCertificatePdf, sha256Hex } = await import("./certificate-pdf.server");
     const st = cert.students as { full_name: string; student_code: string } | null;
-    const verifyUrl = `${appOrigin()}/verify/${cert.certificate_code}`;
+    const verifyUrl = certificateVerificationUrl(cert.certificate_code);
     const bytes = await renderCertificatePdf({
       code: cert.certificate_code, studentName: st?.full_name ?? "", studentCode: st?.student_code ?? "",
       course: data.course, type: data.type, institution: (cert.institutions as { name: string } | null)?.name ?? "",
@@ -103,7 +104,24 @@ export const issueCertificateWithPdf = createServerFn({ method: "POST" })
     }
     const { error: updErr } = await supabaseAdmin.from("certificates").update({ pdf_storage_path: path, pdf_sha256: hash }).eq("id", cert.id);
     if (updErr) { console.error(updErr); return { ok: false as const, error: "We couldn't save the certificate fingerprint." }; }
+    try {
+      const { anchorCertificate } = await import("./certificate-chain.server");
+      await anchorCertificate(cert.id);
+    } catch { console.error("Certificate saved; blockchain recording unavailable"); }
     return { ok: true as const, dbId: cert.id, code: cert.certificate_code, sha256: hash };
+  });
+
+export const retryCertificateAnchor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ dbId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: admin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "institution_admin" });
+    if (!admin) return { ok: false as const, error: "Only issuing institution staff can record blockchain proofs." };
+    const { data: c } = await context.supabase.from("certificates").select("institution_id").eq("id", data.dbId).maybeSingle();
+    const { data: inst } = await context.supabase.rpc("my_institution_id");
+    if (!c || c.institution_id !== inst) return { ok: false as const, error: "You don't have permission to record this certificate." };
+    const { anchorCertificate } = await import("./certificate-chain.server");
+    return anchorCertificate(data.dbId);
   });
 
 export const getCertificateFileUrl = createServerFn({ method: "POST" })
@@ -127,10 +145,11 @@ export interface VerifyResult {
   issueDate?: string; expiryDate?: string | null; revokedAt?: string | null; sha256?: string | null; chain?: import("./mock-data").ChainProof | undefined;
 }
 
-const CERT_PUBLIC = "id, certificate_code, course, certificate_type, issue_date, expiry_date, status, revoked_at, pdf_sha256, students(full_name), institutions(name)";
+const CERT_PUBLIC = "id, certificate_code, course, certificate_type, issue_date, expiry_date, status, revoked_at, pdf_sha256, blockchain_status, blockchain_tx_id, blockchain_network, blockchain_sender, blockchain_confirmed_round, students(full_name), institutions(name)";
 type PublicRow = {
   id: string; certificate_code: string; course: string; certificate_type: string; issue_date: string; expiry_date: string | null;
   status: string; revoked_at: string | null; pdf_sha256: string | null; students: { full_name: string } | null; institutions: { name: string } | null;
+  blockchain_status: string; blockchain_tx_id: string | null; blockchain_network: string | null; blockchain_sender: string | null; blockchain_confirmed_round: number | null;
 };
 function toPublic(c: PublicRow): VerifyResult {
   const today = new Date().toISOString().slice(0, 10);
@@ -139,7 +158,18 @@ function toPublic(c: PublicRow): VerifyResult {
     found: true, status, code: c.certificate_code, course: c.course, type: c.certificate_type,
     studentName: c.students?.full_name ?? "", institution: c.institutions?.name ?? "",
     issueDate: c.issue_date, expiryDate: c.expiry_date, revokedAt: c.revoked_at, sha256: c.pdf_sha256,
+    chain: { status: c.blockchain_status, txId: c.blockchain_tx_id, network: c.blockchain_network, round: c.blockchain_confirmed_round },
   };
+}
+
+async function publicResult(c: PublicRow): Promise<VerifyResult> {
+  const result = toPublic(c);
+  if (c.blockchain_tx_id && c.pdf_sha256 && c.blockchain_network === "algorand-testnet") {
+    const { readOnChain } = await import("./algorand.server");
+    const proof = await readOnChain(c.blockchain_tx_id, c.certificate_code, c.pdf_sha256, c.blockchain_sender);
+    result.chain = { status: proof.onChain ? (proof.matches ? "CONFIRMED" : "MISMATCH") : "UNAVAILABLE", txId: c.blockchain_tx_id, network: c.blockchain_network, round: proof.round ?? c.blockchain_confirmed_round };
+  }
+  return result;
 }
 
 export const verifyCertificate = createServerFn({ method: "POST" })
@@ -151,8 +181,8 @@ export const verifyCertificate = createServerFn({ method: "POST" })
       await supabaseAdmin.from("verification_logs").insert({ verification_result: "not_found" });
       return { found: false };
     }
-    const r = toPublic(c as unknown as PublicRow);
-    await supabaseAdmin.from("verification_logs").insert({ certificate_id: c.id, verification_result: r.status!.toLowerCase() });
+    const r = await publicResult(c as unknown as PublicRow);
+    await supabaseAdmin.from("verification_logs").insert({ certificate_id: c.id, verification_result: (r.status ?? "ACTIVE").toLowerCase() });
     return r;
   });
 
@@ -191,8 +221,8 @@ export const verifyPdf = createServerFn({ method: "POST" })
       return { check: "not_found", uploadedSha256: hash };
     }
     const row = c as unknown as PublicRow;
-    const record = toPublic(row);
+    const record = await publicResult(row);
     const check: PdfCheck = !row.pdf_sha256 ? "no_fingerprint" : row.pdf_sha256 === hash ? "match" : "mismatch";
-    await supabaseAdmin.from("verification_logs").insert({ certificate_id: row.id, verification_result: `pdf_${check}_${record.status!.toLowerCase()}` });
+    await supabaseAdmin.from("verification_logs").insert({ certificate_id: row.id, verification_result: `pdf_${check}_${(record.status ?? "ACTIVE").toLowerCase()}` });
     return { check, uploadedSha256: hash, record };
   });
