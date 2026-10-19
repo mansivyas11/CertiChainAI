@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AlertTriangle, Hash, QrCode, SearchX, ShieldCheck, Upload } from "lucide-react";
 import { FloatingWords, Spinner } from "@/components/brand";
 import { FormError } from "@/components/auth-layout";
@@ -7,6 +7,8 @@ import { PublicHeader } from "@/components/public-header";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyCertificate, verifyPdf, type PdfCheck, type VerifyResult } from "@/lib/certichain.functions";
 import { seo } from "@/lib/seo";
+
+const QrCamera = lazy(() => import("@/components/qr-camera"));
 
 export const Route = createFileRoute("/verify/")({
   head: () => seo("Verify a Certificate", "Confirm the authenticity of an educational credential in seconds."),
@@ -102,16 +104,9 @@ function Verify() {
             )}
             {tab === "qr" && (
               <div className="space-y-4 text-center">
-                <div className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-2xl bg-ink">
-                  {["left-4 top-4 border-l-4 border-t-4", "right-4 top-4 border-r-4 border-t-4", "bottom-4 left-4 border-b-4 border-l-4", "bottom-4 right-4 border-b-4 border-r-4"].map((p) => (
-                    <span key={p} className={`absolute h-10 w-10 rounded-sm border-success ${p}`} />
-                  ))}
-                  <span className="animate-scan absolute inset-x-6 h-0.5 bg-success shadow-[0_0_16px_var(--success)]" />
-                  <QrCode className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 text-ink-foreground/20" />
-                </div>
-                <p className="text-sm text-muted-foreground">Camera scanning arrives in a later stage.</p>
+                <Suspense fallback={<Spinner />}><QrCamera onCode={(code) => { void run(code, "We couldn't find a certificate with that QR code."); }} /></Suspense>
+                {loading && <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><Spinner /> Verifying certificate…</p>}
                 <FormError msg={error} />
-                <p className="text-sm text-muted-foreground">Scanning a CertiChain AI QR code opens its verification page directly.</p>
               </div>
             )}
           </div>

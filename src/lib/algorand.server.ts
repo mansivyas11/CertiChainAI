@@ -19,7 +19,7 @@ export type AnchorUpdate = {
   blockchain_confirmed_round?: number; blockchain_anchored_at?: string; blockchain_error?: string | null;
 };
 
-/** Submits a 0-ALGO self-payment carrying the proof note. `onSubmitted` persists the tx id before waiting. */
+/** Persists the deterministic tx id before broadcasting so retries never double-submit. */
 export async function anchorFingerprint(code: string, sha256: string, onSubmitted: (u: AnchorUpdate) => Promise<void>): Promise<AnchorUpdate> {
   const mnemonic = process.env["ALGORAND_ISSUER_MNEMONIC"];
   if (!mnemonic) return { blockchain_status: "NOT_CONFIGURED", blockchain_error: null };
@@ -27,7 +27,7 @@ export async function anchorFingerprint(code: string, sha256: string, onSubmitte
   try { acct = algosdk.mnemonicToSecretKey(mnemonic.trim()); } catch { return { blockchain_status: "FAILED", blockchain_error: "Issuer wallet is misconfigured." }; }
   const sender = acct.addr.toString();
   const client = algod();
-  let txId: string;
+  let txId: string | undefined;
   try {
     const info = await client.accountInformation(sender).do();
     if (BigInt(info.amount) < 101_000n) return { blockchain_status: "FAILED", blockchain_sender: sender, blockchain_error: "Issuer wallet has insufficient TestNet ALGO." };
@@ -36,12 +36,14 @@ export async function anchorFingerprint(code: string, sha256: string, onSubmitte
       sender, receiver: sender, amount: 0, note: new TextEncoder().encode(proofNote(code, sha256)), suggestedParams: params,
     });
     txId = txn.txID();
+    await onSubmitted({ blockchain_status: "PENDING", blockchain_network: NETWORK, blockchain_tx_id: txId, blockchain_sender: sender, blockchain_error: null });
     await client.sendRawTransaction(txn.signTxn(acct.sk)).do();
   } catch (e) {
-    console.error("algorand submit", e);
+    console.error("Algorand submission failed");
+    if (txId) return { blockchain_status: "PENDING", blockchain_error: "Submission outcome is uncertain; recheck this transaction before retrying." };
     return { blockchain_status: "FAILED", blockchain_sender: sender, blockchain_error: "Algorand network error while submitting." };
   }
-  await onSubmitted({ blockchain_status: "PENDING", blockchain_network: NETWORK, blockchain_tx_id: txId, blockchain_sender: sender, blockchain_error: null });
+  if (!txId) return { blockchain_status: "FAILED", blockchain_error: "Transaction could not be prepared." };
   return confirm(txId);
 }
 
@@ -51,7 +53,7 @@ export async function confirm(txId: string): Promise<AnchorUpdate> {
     const res = await algosdk.waitForConfirmation(algod(), txId, 10);
     return { blockchain_status: "CONFIRMED", blockchain_confirmed_round: Number(res.confirmedRound), blockchain_anchored_at: new Date().toISOString(), blockchain_error: null };
   } catch (e) {
-    console.error("algorand confirm", e);
+    console.error("Algorand confirmation not available yet");
     return { blockchain_status: "PENDING", blockchain_error: null };
   }
 }
