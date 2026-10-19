@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { inviteStudent, issueCertificateWithPdf, getCertificateFileUrl } from "./certichain.functions";
 import { computeStatus, timeAgo, type Activity, type Certificate, type Role, type Student, type User } from "./mock-data";
+import { certificateVerificationUrl } from "./certificate-links";
 
 interface Ctx {
   hydrated: boolean; loading: boolean; user: User | null; students: Student[]; certificates: Certificate[]; activity: Activity[];
@@ -168,7 +169,6 @@ export function useApp() {
 }
 
 export function verifyUrl(id: string) {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  return `${origin}/verify/${id}`;
+  return certificateVerificationUrl(id);
 }
 

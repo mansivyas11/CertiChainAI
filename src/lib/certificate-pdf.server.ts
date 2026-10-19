@@ -91,12 +91,13 @@ export async function renderCertificatePdf(i: PdfInput): Promise<Uint8Array> {
   // QR (right)
   const qr = QRCode.create(i.verifyUrl, { errorCorrectionLevel: "M" });
   const n = qr.modules.size, qs = 92, cell = qs / n, qx = W - 70 - qs, qy = 62;
-  page.drawRectangle({ x: qx - 6, y: qy - 6, width: qs + 12, height: qs + 12, color: rgb(1, 1, 1), borderColor: rgb(0.85, 0.87, 0.9), borderWidth: 0.6 });
+  const quietZone = 4 * cell;
+  page.drawRectangle({ x: qx - quietZone, y: qy - quietZone, width: qs + quietZone * 2, height: qs + quietZone * 2, color: rgb(1, 1, 1) });
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    if (qr.modules.get(r, c)) page.drawRectangle({ x: qx + c * cell, y: qy + (n - 1 - r) * cell, width: cell + 0.05, height: cell + 0.05, color: NAVY });
+    if (qr.modules.get(r, c)) page.drawRectangle({ x: qx + c * cell, y: qy + (n - 1 - r) * cell, width: cell, height: cell, color: rgb(0, 0, 0) });
   }
   const scan = "Scan to verify";
-  page.drawText(scan, { x: qx + (qs - sans.widthOfTextAtSize(scan, 8)) / 2, y: qy + qs + 12, size: 8, font: sans, color: MUTED });
+  page.drawText(scan, { x: qx + (qs - sans.widthOfTextAtSize(scan, 8)) / 2, y: qy + qs + quietZone + 5, size: 8, font: sans, color: MUTED });
 
   // Platform line
   center(page, "Verification powered by CertiChain AI", 50, sansB, 8.5, TEAL);
