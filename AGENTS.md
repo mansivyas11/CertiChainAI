@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Generate shared certificate links through the canonical public-origin helper so QR codes never point at an editor preview.
+- Keep QR camera code dynamically imported in its own client component so browser-only scanning never executes during SSR.
+- Persist and atomically claim blockchain attempts before submission; recheck existing transaction IDs rather than issuing duplicate proofs.
