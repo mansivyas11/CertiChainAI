@@ -6,6 +6,7 @@ import { PageHeader, Protected } from "@/components/app-shell";
 import { StatusBadge } from "@/components/brand";
 import { useApp } from "@/lib/app-store";
 import { seo } from "@/lib/seo";
+import { AnchorAction } from "@/components/anchor-action";
 
 export const Route = createFileRoute("/institution/certificates/")({
   head: () => seo("Certificates", "All certificates issued by your institution."),
@@ -35,7 +36,7 @@ function Certs() {
                 <td className="px-4 py-3 text-muted-foreground">{c.institution}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.issueDate}</td>
                 <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
-                <td className="px-4 py-3"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /></td>
+                <td className="px-4 py-3"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /><div className="mt-2"><AnchorAction dbId={c.dbId} status={c.chain?.status} hasPdf={!!c.sha256} /></div></td>
               </tr>
             ))}
           </tbody>
@@ -47,7 +48,7 @@ function Certs() {
             <div className="flex items-center justify-between gap-2"><span className="mono text-xs">{c.id}</span><StatusBadge status={c.status} /></div>
             <p className="mt-3 font-semibold">{c.studentName}</p>
             <p className="text-sm text-muted-foreground">{c.course} · {c.issueDate}</p>
-            <div className="mt-4"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /></div>
+            <div className="mt-4"><Actions id={c.id} dbId={c.dbId} status={c.status} revoke={revoke} hasPdf={!!c.sha256} openFile={openFile} /><div className="mt-2"><AnchorAction dbId={c.dbId} status={c.chain?.status} hasPdf={!!c.sha256} /></div></div>
           </div>
         ))}
       </div>

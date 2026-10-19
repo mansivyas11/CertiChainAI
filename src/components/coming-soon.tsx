@@ -1,10 +1,8 @@
-import { Sparkles, ScanEye, Link2, Fingerprint } from "lucide-react";
+import { Sparkles, ScanEye } from "lucide-react";
 
 const ITEMS = [
   { icon: Sparkles, t: "AI certificate extraction" },
   { icon: ScanEye, t: "AI-assisted anomaly detection" },
-  { icon: Link2, t: "Algorand blockchain proof" },
-  { icon: Fingerprint, t: "Blockchain proof of PDF fingerprint" },
 ];
 
 export function ComingSoon() {

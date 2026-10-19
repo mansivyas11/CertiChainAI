@@ -17,6 +17,10 @@ export function ChainLine({ chain }: { chain?: ChainProof | null | undefined }) 
     );
   if (chain.status === "PENDING")
     return <p className="mt-3 flex items-center gap-2 text-xs text-warning"><Link2 className="h-3.5 w-3.5" /> Blockchain proof submitted, awaiting confirmation.</p>;
+  if (chain.status === "UNAVAILABLE")
+    return <p className="mt-3 text-xs text-warning">Blockchain proof could not be independently checked right now.</p>;
+  if (chain.status === "MISMATCH")
+    return <p className="mt-3 text-xs text-destructive">Blockchain proof does not match this certificate's issuer or fingerprint.</p>;
   return <p className="mt-3 flex items-center gap-2 text-xs text-destructive"><Link2 className="h-3.5 w-3.5" /> Blockchain anchoring failed{chain.error ? `: ${chain.error}` : "."}</p>;
 }
 
