@@ -1,11 +1,11 @@
 import { CheckCircle2, Circle } from "lucide-react";
 
-export function VerifyTimeline({ revoked, label }: { revoked?: boolean; label?: string }) {
+export function VerifyTimeline({ revoked, label, chainStatus, hasFingerprint = true }: { revoked?: boolean; label?: string; chainStatus?: string | undefined; hasFingerprint?: boolean }) {
   const items = [
     { t: "Certificate Created", done: true },
     { t: "Record Found in Issuer Database", done: true },
-    { t: "PDF SHA-256 Fingerprint Stored", done: true },
-    { t: "Blockchain Proof — Coming Soon", done: false },
+    { t: hasFingerprint ? "PDF SHA-256 Fingerprint Stored" : "PDF Fingerprint Unavailable", done: hasFingerprint },
+    { t: chainStatus === "CONFIRMED" ? "Blockchain Proof Confirmed" : chainStatus === "PENDING" ? "Blockchain Proof Pending" : "Blockchain Proof Not Verified", done: chainStatus === "CONFIRMED" },
     { t: revoked ? `Verification Failed — ${label ?? "Revoked"}` : "Verification Completed", done: !revoked },
   ];
   return (
@@ -18,7 +18,6 @@ export function VerifyTimeline({ revoked, label }: { revoked?: boolean; label?: 
           <p className={`text-sm font-semibold ${i.done ? "" : "text-muted-foreground"}`}>{i.t}</p>
         </li>
       ))}
-      <p className="text-xs text-muted-foreground">Blockchain verification will be connected in the next development stage.</p>
     </ol>
   );
 }
