@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_gateway_access_state: {
+        Row: {
+          blocked: boolean
+          feature_key: string
+          safe_reason: string | null
+          status_code: number | null
+          updated_at: string
+        }
+        Insert: {
+          blocked?: boolean
+          feature_key: string
+          safe_reason?: string | null
+          status_code?: number | null
+          updated_at?: string
+        }
+        Update: {
+          blocked?: boolean
+          feature_key?: string
+          safe_reason?: string | null
+          status_code?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           blockchain_anchored_at: string | null
