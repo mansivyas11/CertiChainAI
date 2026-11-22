@@ -97,12 +97,12 @@ export async function extractCertificateFields(
 
 export async function explainVerificationFacts(
   request: Request,
-  facts: { found: boolean; status: "ACTIVE" | "REVOKED" | "EXPIRED" | null; hasStoredFingerprint: boolean; blockchain: string },
+  facts: { found: boolean; status: "ACTIVE" | "REVOKED" | "EXPIRED" | null; hasStoredFingerprint: boolean; pdfComparison: "not_uploaded" | "match" | "mismatch" | "no_fingerprint" | "no_record"; blockchain: string },
 ): Promise<{ ok: true; explanation: string } | { ok: false; failure: AiGatewayFailure }> {
   try {
     const result = streamText({
       ...createResponsesOptions(request,
-        "Explain the certificate verification facts supplied by the application in plain language. These facts come from the trusted certificate record and proof checks. Do not claim to authenticate a certificate, do not produce any score, and do not override or reinterpret the supplied status. Explain only what each result means and what the user can check next. Do not ask for personal information."),
+        "Explain the certificate verification facts supplied by the application in plain language. These facts come from the trusted certificate record and proof checks. A fingerprint mismatch means the uploaded bytes differ from the stored fingerprint; it does not by itself prove deliberate alteration or forgery. Do not claim to authenticate a certificate, do not produce any score, and do not override or reinterpret the supplied status. Explain only what each result means and what the user can check next. Do not ask for personal information."),
       maxOutputTokens: 350,
       messages: [{ role: "user", content: JSON.stringify(facts) }],
     });

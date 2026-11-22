@@ -176,9 +176,10 @@ export const reviewCertificateFields = createServerFn({ method: "POST" })
   });
 
 const explanationInputSchema = z.object({
-  certificateId: z.string().trim().min(3).max(40),
+  certificateId: z.string().trim().min(3).max(40).optional(),
+  uploadedSha256: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
   allowFreshAccessCheck: z.boolean().default(false),
-});
+}).refine((data) => data.certificateId || data.uploadedSha256, "A certificate ID or uploaded fingerprint is required.");
 
 export const explainPublicVerification = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => explanationInputSchema.parse(data))
@@ -188,9 +189,11 @@ export const explainPublicVerification = createServerFn({ method: "POST" })
     if (savedBlock.blocked && !data.allowFreshAccessCheck) return { status: "blocked" as const, message: savedBlock.message };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: certificate, error } = await supabaseAdmin.from("certificates")
-      .select("certificate_code, status, expiry_date, pdf_sha256, blockchain_status, blockchain_tx_id, blockchain_network, blockchain_sender")
-      .eq("certificate_code", data.certificateId.toUpperCase()).maybeSingle();
+    const lookup = supabaseAdmin.from("certificates")
+      .select("certificate_code, status, expiry_date, pdf_sha256, blockchain_status, blockchain_tx_id, blockchain_network, blockchain_sender");
+    const { data: certificate, error } = data.certificateId
+      ? await lookup.eq("certificate_code", data.certificateId.toUpperCase()).maybeSingle()
+      : await lookup.eq("pdf_sha256", data.uploadedSha256 ?? "").maybeSingle();
     if (error) return { status: "unavailable" as const, message: "Verification details could not be loaded." };
 
     const today = new Date().toISOString().slice(0, 10);
@@ -208,6 +211,10 @@ export const explainPublicVerification = createServerFn({ method: "POST" })
     } else if (blockchain === "NOT_CONFIGURED" || blockchain === "FAILED") {
       blockchain = "UNAVAILABLE";
     }
+    const pdfComparison = !data.uploadedSha256 ? "not_uploaded" as const
+      : !certificate ? "no_record" as const
+      : !certificate.pdf_sha256 ? "no_fingerprint" as const
+      : certificate.pdf_sha256.toLowerCase() === data.uploadedSha256.toLowerCase() ? "match" as const : "mismatch" as const;
 
     const request = getRequest();
     const { explainVerificationFacts } = await import("./certificate-intelligence-ai.server");
@@ -215,6 +222,7 @@ export const explainPublicVerification = createServerFn({ method: "POST" })
       found: !!certificate,
       status,
       hasStoredFingerprint: !!certificate?.pdf_sha256,
+      pdfComparison,
       blockchain,
     });
     if (!explanation.ok) {

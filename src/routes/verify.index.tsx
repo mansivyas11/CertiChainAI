@@ -6,6 +6,7 @@ import { FormError } from "@/components/auth-layout";
 import { PublicHeader } from "@/components/public-header";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyCertificate, verifyPdf, type PdfCheck, type VerifyResult } from "@/lib/certichain.functions";
+import { explainPublicVerification } from "@/lib/certificate-intelligence.functions";
 import { seo } from "@/lib/seo";
 
 const QrCamera = lazy(() => import("@/components/qr-camera"));
@@ -39,7 +40,10 @@ function Verify() {
     try {
       const r = id ? await verify({ data: { code: id } }) : { found: false };
       setLoading(false);
-      if (!r.found || !("code" in r) || !r.code) return setError(notFound);
+      if (!r.found || !("code" in r) || !r.code) {
+        if (id?.trim()) return navigate({ to: "/verify/$certificateId", params: { certificateId: id.trim() } });
+        return setError(notFound);
+      }
       navigate({ to: "/verify/$certificateId", params: { certificateId: r.code } });
     } catch { setLoading(false); setError("The certificate could not be verified."); }
   };
@@ -149,7 +153,53 @@ function PdfResult({ r, onReset }: { r: PdfRes; onReset: () => void }) {
           {rec?.code && <Link to="/verify/$certificateId" params={{ certificateId: rec.code }} className="btn btn-primary btn-sm">View full record</Link>}
           <button className="btn btn-ghost btn-sm" onClick={onReset}>Check another file</button>
         </div>
+        {r.uploadedSha256 && <PdfExplanation certificateId={rec?.code} uploadedSha256={r.uploadedSha256} />}
       </div>
     </div>
+  );
+}
+
+function PdfExplanation({ certificateId, uploadedSha256 }: { certificateId?: string; uploadedSha256: string }) {
+  const explain = useServerFn(explainPublicVerification);
+  const [loading, setLoading] = useState(false);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
+
+  const run = async (allowFreshAccessCheck = false) => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      const result = await explain({ data: { certificateId, uploadedSha256, allowFreshAccessCheck } });
+      if (result.status === "ready") {
+        setAnswer(result.explanation);
+        setBlocked(false);
+      } else {
+        setMessage(result.message);
+        setBlocked(result.status === "blocked");
+        setAnswer(null);
+      }
+    } catch {
+      setMessage("An explanation is unavailable right now. The fingerprint result above is unchanged.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section aria-label="AI explanation of uploaded PDF result" className="mt-4 border-t pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-semibold">Why this result?</h3>
+          <p className="text-xs text-muted-foreground">The explanation cannot change the fingerprint or certificate status.</p>
+        </div>
+        <button type="button" className="btn btn-outline btn-sm" disabled={loading} onClick={() => void run()}>
+          {loading ? <><Spinner /> Preparing…</> : answer ? "Explain again" : "Explain this result"}
+        </button>
+      </div>
+      {message && <p role="status" className="mt-3 rounded-md bg-muted p-3 text-sm">{message}</p>}
+      {blocked && <button type="button" className="btn btn-ghost btn-sm mt-2" disabled={loading} onClick={() => void run(true)}>Check AI access again</button>}
+      {answer && <p className="mt-3 rounded-md bg-muted p-3 text-sm leading-relaxed">{answer}</p>}
+    </section>
   );
 }
