@@ -23,7 +23,7 @@ const flow = [
 const features = [
   { icon: ShieldCheck, t: "Secure Credentials", d: "Protect certificate authenticity with cryptographic proofs.", live: true },
   { icon: Zap, t: "Fast Verification", d: "Make certificate checks simple and accessible.", live: true },
-  { icon: Sparkles, t: "AI-Assisted Processing", d: "Prepare for automated certificate information extraction.", live: false },
+  { icon: Sparkles, t: "AI-Assisted Processing", d: "Extract certificate details and review possible inconsistencies before issuance.", live: true },
   { icon: Link2, t: "Blockchain Transparency", d: "Prepare for tamper-resistant proof using Algorand.", live: false },
 ];
 
@@ -87,7 +87,7 @@ function Landing() {
       </section>
 
       <footer className="relative z-10 border-t py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} CertiChain AI · Stage 1 prototype · Demo data only · AI and blockchain features coming soon
+        © {new Date().getFullYear()} CertiChain AI · AI-assisted review for institution staff · Blockchain proof depends on issuer wallet setup
       </footer>
     </div>
   );

@@ -153,7 +153,7 @@ function PdfResult({ r, onReset }: { r: PdfRes; onReset: () => void }) {
           {rec?.code && <Link to="/verify/$certificateId" params={{ certificateId: rec.code }} className="btn btn-primary btn-sm">View full record</Link>}
           <button className="btn btn-ghost btn-sm" onClick={onReset}>Check another file</button>
         </div>
-        {r.uploadedSha256 && <PdfExplanation certificateId={rec?.code} uploadedSha256={r.uploadedSha256} />}
+        {r.uploadedSha256 && <PdfExplanation {...(rec?.code ? { certificateId: rec.code } : {})} uploadedSha256={r.uploadedSha256} />}
       </div>
     </div>
   );

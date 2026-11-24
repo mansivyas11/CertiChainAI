@@ -38,7 +38,8 @@ function safeGatewayMessage(error: unknown): AiGatewayFailure {
   if (statusCode === 404) return { statusCode, message: upstreamMessage || "The configured AI service or model is unavailable.", blocked: false };
   if (statusCode === 429) return { statusCode, message: upstreamMessage || "Lovable AI is rate limited right now. Try again later.", blocked: false };
   if (statusCode && statusCode >= 500) return { statusCode, message: upstreamMessage || "Lovable AI is temporarily unavailable. Try again later.", blocked: false };
-  return { statusCode, message: "The document could not be analyzed. Check the file and try again.", blocked: false };
+  const message = "The document could not be analyzed. Check the file and try again.";
+  return statusCode === undefined ? { message, blocked: false } : { statusCode, message, blocked: false };
 }
 
 function createResponsesOptions(request: Request, instructions: string) {
@@ -81,7 +82,7 @@ export async function extractCertificateFields(
         ],
       }],
     });
-    return { ok: true, fields: await result.output as CertificateExtraction };
+    return { ok: true, fields: await result.output };
   } catch (error) {
     if (error instanceof Error && error.message === "AI_CONFIGURATION_MISSING") {
       return { ok: false, failure: { message: "Lovable AI is not configured. Contact the project owner.", blocked: false } };
