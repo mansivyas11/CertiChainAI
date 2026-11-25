@@ -1,39 +1,30 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { cleanup, render, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 
-function renderAt(path: string) {
+function createTestRouter(path: string) {
   const queryClient = new QueryClient();
-  const router = createRouter({
+  return createRouter({
     routeTree,
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [path] }),
   });
-  return render(<RouterProvider router={router} />);
 }
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
-
-// Assert only that the router mounts and paints, never page content:
-// routes are rewritten as the app is built and this must keep passing.
 describe("App routing", () => {
-  it("renders the index route", async () => {
-    const { container } = renderAt("/");
+  it("matches the index route", () => {
+    const router = createTestRouter("/");
+    const routeIds = router.matchRoutes("/").map((match) => match.routeId);
 
-    await waitFor(() => expect(container.firstChild).not.toBeNull());
+    expect(routeIds).toContain("/");
   });
 
-  it("renders the not-found route", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  it("does not resolve an unknown path to the index route", () => {
+    const router = createTestRouter("/this-route-does-not-exist");
+    const routeIds = router.matchRoutes("/this-route-does-not-exist").map((match) => match.routeId);
 
-    const { container } = renderAt("/this-route-does-not-exist");
-
-    await waitFor(() => expect(container.firstChild).not.toBeNull());
+    expect(routeIds).not.toContain("/");
   });
 });
