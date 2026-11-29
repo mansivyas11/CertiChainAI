@@ -1,5 +1,8 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "./ai-gateway-run-id.server.ts";
+import {
+  createLovableAiGatewayRunIdFetch,
+  getLovableAiGatewayRunId,
+} from "./ai-gateway-run-id.server.ts";
 
 export const CERTIFICATE_AI_MODEL = "openai/gpt-6-astra";
 

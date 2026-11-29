@@ -6,7 +6,11 @@ import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/student/certificates/")({
   head: () => seo("My Certificates", "All credentials issued to you."),
-  component: () => <Protected role="STUDENT"><List /></Protected>,
+  component: () => (
+    <Protected role="STUDENT">
+      <List />
+    </Protected>
+  ),
 });
 
 function List() {
@@ -15,7 +19,11 @@ function List() {
   return (
     <>
       <PageHeader title="My Certificates" subtitle={`${mine.length} credentials`} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{mine.map((c) => <CertCard key={c.id} c={c} />)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {mine.map((c) => (
+          <CertCard key={c.id} c={c} />
+        ))}
+      </div>
     </>
   );
 }

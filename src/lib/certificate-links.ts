@@ -14,5 +14,7 @@ export function certificateCodeFromQr(value: string): string | null {
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     const match = url.pathname.match(/^\/verify\/(CC-\d{4}-[A-Z0-9]{6,8})\/?$/i);
     return match?.[1]?.toUpperCase() ?? null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

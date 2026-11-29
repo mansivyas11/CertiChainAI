@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { assessCertificateExtraction, type CertificateExtraction } from "@/lib/certificate-intelligence";
+import {
+  assessCertificateExtraction,
+  type CertificateExtraction,
+} from "@/lib/certificate-intelligence";
 
 const cleanExtraction: CertificateExtraction = {
   studentName: "Jordan Lee",
@@ -32,18 +35,33 @@ describe("certificate document review", () => {
       [],
     );
     expect(result.status).toBe("information_mismatch");
-    expect(result.findings.some((finding) => finding.field === "studentName" && finding.kind === "manual_review")).toBe(true);
-    expect(result.findings.some((finding) => finding.field === "certificateId" && finding.kind === "mismatch")).toBe(true);
+    expect(
+      result.findings.some(
+        (finding) => finding.field === "studentName" && finding.kind === "manual_review",
+      ),
+    ).toBe(true);
+    expect(
+      result.findings.some(
+        (finding) => finding.field === "certificateId" && finding.kind === "mismatch",
+      ),
+    ).toBe(true);
   });
 
   it("flags an existing matching record as a possible duplicate rather than issuing it", () => {
-    const result = assessCertificateExtraction(cleanExtraction, "Northfield College", ["Jordan Lee"], [{
-      certificateCode: cleanExtraction.certificateId ?? "",
-      studentName: "Jordan Lee",
-      course: "Applied Biology",
-      certificateType: "Diploma",
-      issueDate: "2026-05-10",
-    }]);
+    const result = assessCertificateExtraction(
+      cleanExtraction,
+      "Northfield College",
+      ["Jordan Lee"],
+      [
+        {
+          certificateCode: cleanExtraction.certificateId ?? "",
+          studentName: "Jordan Lee",
+          course: "Applied Biology",
+          certificateType: "Diploma",
+          issueDate: "2026-05-10",
+        },
+      ],
+    );
     expect(result.status).toBe("needs_manual_review");
     expect(result.findings.some((finding) => finding.field === "duplicate")).toBe(true);
   });
