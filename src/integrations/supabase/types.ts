@@ -22,6 +22,7 @@ export type Database = {
           status_code: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           feature_key: string
@@ -65,6 +66,7 @@ export type Database = {
           status: Database["public"]["Enums"]["cert_status"]
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           blockchain_anchored_at?: string | null
           blockchain_confirmed_round?: number | null
@@ -142,6 +144,7 @@ export type Database = {
           name: string
           official_email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -165,6 +168,7 @@ export type Database = {
           id: string
           institution_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -199,6 +203,7 @@ export type Database = {
           profile_id: string | null
           student_code: string
         }
+        ComputedFields: never
         Insert: {
           course: string
           created_at?: string
@@ -244,6 +249,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -263,6 +269,7 @@ export type Database = {
           id: string
           verification_result: string
         }
+        ComputedFields: never
         Insert: {
           certificate_id?: string | null
           created_at?: string
@@ -290,7 +297,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      gen_certificate_code: { Args: never; Returns: string }
+      gen_certificate_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -300,7 +310,12 @@ export type Database = {
       }
       is_institution_admin_of: { Args: { _inst: string }; Returns: boolean }
       is_my_student: { Args: { _student: string }; Returns: boolean }
-      my_institution_id: { Args: never; Returns: string }
+      my_institution_id: { Args: Record<PropertyKey, never>; Returns: string }
+      verify_certificate_by_hash: { Args: { p_hash: string }; Returns: Json }
+      verify_certificate_public: {
+        Args: { p_code: string; p_uploaded_hash?: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "institution_admin" | "student"
