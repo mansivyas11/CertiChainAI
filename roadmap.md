@@ -1,4 +1,5 @@
 # Remaining certificate work
+- [ ] Review the newly uploaded project update brief and incorporate any additional requested changes.
 - [x] Use the published certificate URL in printed QR codes and add safe QR scanning.
 - [x] Connect certificate issuance, retries, and public verification to Algorand TestNet.
 - [ ] Configure a funded TestNet issuer wallet (requires the user's secure recovery phrase).
